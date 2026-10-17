@@ -3,104 +3,107 @@
 /* -------------------------------------------------------------
   JavaScript: オブジェクトの高度な機能
 -------------------------------------------------------------- */
-// このファイルでは、プロパティの扱い方、コピー、分割代入、this などを順に確認します。
-// index.html をブラウザーで開き、開発者ツールのコンソールで実行結果を確認してください。
+// index.html から読み込み、開発者ツールのコンソールで実行結果を確認します。
 console.log('=== JavaScript: オブジェクトの高度な機能 ===');
 
 /* -------------------------------------------------------------
-  0. オブジェクトの復習
+  1. オブジェクトとプロパティ
 -------------------------------------------------------------- */
-// オブジェクトは、キー（プロパティ名）と値の組み合わせをまとめて管理します。
+// オブジェクトは、プロパティ名（キー）と値を組み合わせてデータを管理します。
+// プロパティの値にある関数は「メソッド」と呼ばれます。
 const person = {
-  name: 'kousuke', // プロパティ
-  age: '29',
-  // オブジェクトのプロパティに設定された関数を「メソッド」と呼びます。
-  greeting: function () {},
+  name: 'Kousuke',
+  age: 29,
+  greet() {
+    return `こんにちは、${this.name}です`;
+  },
 };
 
+console.log('名前:', person.name);
+console.log('メソッドの実行結果:', person.greet());
+
+// 変数名をそのままプロパティ名と値に使うときは、省略記法で書けます。
+const drinkName = 'Espresso';
+const drinkSize = 350;
+const coffee = {
+  drinkName,
+  drinkSize,
+};
+console.log('省略記法で作ったオブジェクト:', coffee);
+
 /* -------------------------------------------------------------
-  1. オブジェクトのキーについて
+  2. プロパティ名とアクセス方法
 -------------------------------------------------------------- */
-const interests = 'interests';
-const person_1 = {
-  name: 'kousuke',
-  age: '29',
-  greeting: function () {},
-  // オブジェクトのキーには、予約語も使用できます。
-  const: 'const',
-  // 文字列のキーは、空白を含む名前にもできます。
+// キーには予約語や空白を含む文字列、数値も使えます。
+// [式] の形式（計算プロパティ名）では、式の評価結果をキーにできます。
+const interestKey = 'interests';
+const profile = {
+  const: '予約語もキーにできる',
   'current city': 'Tokyo',
-  // 数値のキーは、内部では文字列として扱われます。
-  3: 3,
-  3.1: 3.1,
-  // [式] と書くと、式の評価結果をキーにできます（計算した値や変数など）。
-  [-3]: -3,
-  [interests]: ['music', 'travel'],
+  3: '数値のキー',
+  [-3]: '式から作ったキー',
+  [interestKey]: ['music', 'travel'],
 };
 
+// ドット記法は、キーが識別子として書ける場合に使います。
+console.log('数値キー:', profile[3]);
+
+// ブラケット記法は、空白を含むキーや変数で指定するキーに使います。
+console.log('現在の都市:', profile['current city']);
+console.log('趣味:', profile[interestKey]);
+console.log('計算プロパティ:', profile[-3]);
+
 /* -------------------------------------------------------------
-  2. プロパティへのアクセス
+  3. プロパティの一覧を取得する
 -------------------------------------------------------------- */
-// ドット記法は、キーが空白などを含まない識別子として書ける場合に使います。
-console.log(person.age);
+// Object.keys / values / entries は、自身が持つ列挙可能な文字列キーを対象にします。
+const book = {
+  title: 'JavaScript 入門',
+  price: 2500,
+};
 
-// ブラケット記法は、空白を含むキーや、変数・式で指定するキーに使います。
-console.log(person['current city']);
-console.log(person[interests]);
-console.log(person['age']);
-console.log(person['greeting']());
+console.log('キー:', Object.keys(book));
+console.log('値:', Object.values(book));
+console.log('キーと値:', Object.entries(book));
 
-// for...in では、列挙可能なキーを順に取り出せます。
-// キーは文字列として取り出されます（Symbol のキーは対象外です）。
-// プロトタイプから継承した列挙可能なキーも対象になる点に注意してください。
-for (const key in person) {
-  console.log(key, typeof key);
+// for...in は、プロトタイプから継承した列挙可能なキーも対象にすることがあります。
+// キーが自身のものかを確認する必要がある場合は Object.hasOwn を使います。
+for (const key in book) {
+  if (Object.hasOwn(book, key)) {
+    console.log('自身のプロパティ:', key, book[key]);
+  }
 }
 
 /* -------------------------------------------------------------
-  3. オブジェクトの中身を一覧取得
+  4. プロパティの追加・更新・削除
 -------------------------------------------------------------- */
-// Object.keys / values / entries は、オブジェクト自身が持つ列挙可能なプロパティを配列で返します。
-// for...in と異なり、プロトタイプから継承したプロパティは含みません。
-
-// キーの配列
-console.log(Object.keys(person));
-
-// 値の配列
-console.log(Object.values(person));
-
-// [キー, 値] の配列
-console.log(Object.entries(person));
-
-/* -------------------------------------------------------------
-  4. プロパティの削除
--------------------------------------------------------------- */
-// delete 演算子で、オブジェクトから指定したプロパティを削除できます。
-delete person.age;
-
-/* -------------------------------------------------------------
-  5. プロパティの省略記法
--------------------------------------------------------------- */
-// 変数名をそのままキー名と値に使う場合は、キーと値の記述を省略できます。
-const name = 'Espresso';
-const size = 350;
-const coffee = {
-  name,
-  size,
+// 代入で新しいプロパティを追加したり、既存の値を更新したりできます。
+const student = {
+  name: 'Aoi',
 };
 
+student.age = 20;
+student.name = 'Ren';
+console.log('追加・更新後:', student);
+
+// delete はオブジェクト自身が持つプロパティを削除し、成功すると true を返します。
+console.log('age の削除に成功:', delete student.age);
+console.log('削除後の age:', student.age); // undefined
+
 /* -------------------------------------------------------------
-  6. スプレッド構文とオブジェクトのコピー
+  5. スプレッド構文とコピー
 -------------------------------------------------------------- */
-// ...object はプロパティを展開します。ここでは既存の値をコピーし、新しいプロパティを追加・上書きします。
-const coffee2 = {
+// ...object は自身の列挙可能なプロパティを展開します。
+// 後に書いたプロパティは、同じキーの値を上書きします。
+const latte = {
   ...coffee,
   isHot: true,
-  name: 'Latte',
+  drinkName: 'Latte',
 };
+console.log('コピーして追加・上書き:', latte);
 
-// スプレッド構文によるコピーはシャローコピー（浅いコピー）です。
-// トップレベルの値はコピーされますが、ネストしたオブジェクトや配列は元と参照を共有します。
+// オブジェクトのスプレッド構文によるコピーは浅いコピーです。
+// ネストしたオブジェクトは元のオブジェクトと参照を共有します。
 const coffeeWithOrigin = {
   name: 'Latte',
   origin: {
@@ -108,24 +111,24 @@ const coffeeWithOrigin = {
   },
 };
 const shallowCopy = { ...coffeeWithOrigin };
-
 shallowCopy.name = 'Mocha';
 shallowCopy.origin.country = 'Colombia';
-console.log('シャローコピー後の元の名前:', coffeeWithOrigin.name); // Latte
-console.log('シャローコピー後の元の産地:', coffeeWithOrigin.origin.country); // Colombia
+console.log('浅いコピー後の元の名前:', coffeeWithOrigin.name); // Latte
+console.log('浅いコピー後の元の産地:', coffeeWithOrigin.origin.country); // Colombia
 
 // structuredClone は、対応するデータをネストした階層も含めてコピーします。
+// 関数など複製できない値を含む場合は例外になるため、データに応じて使い分けます。
 const deepCopy = structuredClone(coffeeWithOrigin);
 deepCopy.origin.country = 'Ethiopia';
-console.log('ディープコピー後の元の産地:', coffeeWithOrigin.origin.country); // Colombia
-console.log('ディープコピー後のコピーの産地:', deepCopy.origin.country); // Ethiopia
-// 関数など structuredClone で複製できない値もあるため、データの内容に応じて使い分けます。
+console.log('深いコピー後の元の産地:', coffeeWithOrigin.origin.country); // Colombia
+console.log('深いコピー後のコピーの産地:', deepCopy.origin.country); // Ethiopia
 
 /* -------------------------------------------------------------
-  7. オブジェクトの拡張・結合
+  6. Object.assign によるコピーと結合
 -------------------------------------------------------------- */
 // Object.assign(target, source...) は、source のプロパティを target にコピーします。
-// target 自体が変更され、同じキーがあれば後から渡したオブジェクトの値で上書きされます。
+// target 自体が変更され、同じキーは後から渡した値で上書きされます。
+// このコピーも浅いコピーです。
 const object1 = { a: 1 };
 const object2 = { b: 2 };
 const object3 = { a: 3, b: 3, c: 3 };
@@ -133,18 +136,9 @@ Object.assign(object1, object2, object3);
 console.log('結合後の object1:', object1); // { a: 3, b: 3, c: 3 }
 
 /* -------------------------------------------------------------
-  8. 分割代入
+  7. オブジェクトの分割代入
 -------------------------------------------------------------- */
-const book = {
-  title: 'JavaScript course',
-  price: 9.99,
-  author: {
-    firstName: 'Arai',
-    lastName: 'Kousuke',
-  },
-};
-
-// プロパティ名と同じ名前の変数に値を取り出します。
+// プロパティ名と同じ名前の変数に値を取り出せます。
 const { title, price } = book;
 console.log('タイトル:', title);
 console.log('価格:', price);
@@ -154,23 +148,27 @@ const { title: bookTitle } = book;
 console.log('別名で取り出したタイトル:', bookTitle);
 
 // ...rest には、先に取り出したプロパティ以外が新しいオブジェクトとして入ります。
-// rest は分割代入の最後に記述します。
 const { title: restBookTitle, ...bookDetails } = book;
 console.log('残りのプロパティ:', bookDetails);
 
-// プロパティが存在しない、または値が undefined の場合に使うデフォルト値を指定できます。
-const { publisher = 'kousuke inc' } = book;
+// 値が undefined の場合に使うデフォルト値を指定できます。null には適用されません。
+const { publisher = '出版社未登録' } = book;
 console.log('出版社:', publisher);
-// デフォルト値は取り出した変数に適用されるだけで、book 自体は変更されません。
 
 // ネストしたオブジェクトからも値を取り出せます。
+const authorBook = {
+  author: {
+    firstName: 'Kousuke',
+    lastName: 'Arai',
+  },
+};
 const {
   author: { firstName, lastName },
-} = book;
+} = authorBook;
 console.log('著者:', firstName, lastName);
 
 /* -------------------------------------------------------------
-  9. 関数の引数で分割代入
+  8. 関数の引数で分割代入
 -------------------------------------------------------------- */
 // 引数のオブジェクトから、必要なプロパティだけを取り出して使えます。
 function showBookInfo({ title: bookName, price = '未設定' }) {
@@ -179,9 +177,9 @@ function showBookInfo({ title: bookName, price = '未設定' }) {
 }
 
 showBookInfo(book);
-showBookInfo({ title: 'JavaScript 入門' }); // price がないため、デフォルト値が使われます。
+showBookInfo({ title: 'JavaScript 入門' }); // price がないため、デフォルト値を使います。
 
-// 配列の引数は、要素の順番に対応して値を取り出します。
+// 配列の引数は要素の順番に対応して値を取り出します。
 function showCoordinates([x, y]) {
   console.log('座標:', x, y);
 }
@@ -189,15 +187,19 @@ function showCoordinates([x, y]) {
 showCoordinates([10, 20]);
 
 /* -------------------------------------------------------------
-  10. in 演算子
+  9. in 演算子と自身のプロパティ
 -------------------------------------------------------------- */
-// 指定したキーがオブジェクト自身、またはそのプロトタイプチェーン上にあれば true を返します。
-console.log('title' in book);
+// in は、キーがオブジェクト自身またはプロトタイプチェーン上にあると true を返します。
+console.log('title が存在する:', 'title' in book);
+console.log('toString が存在する:', 'toString' in book); // 継承したプロパティ
+
+// 自身のプロパティだけを調べる場合は Object.hasOwn を使います。
+console.log('book 自身の toString:', Object.hasOwn(book, 'toString')); // false
 
 /* -------------------------------------------------------------
-  11. Optional Chaining（オプショナルチェーン）
+  10. Optional Chaining と Null 合体演算子
 -------------------------------------------------------------- */
-// ?. は、左側が null または undefined のときにそこで評価を止め、undefined を返します。
+// ?. は、左側が null または undefined のとき、そこで評価を止めて undefined を返します。
 const reader = {
   profile: {
     name: 'Kousuke',
@@ -207,56 +209,170 @@ const reader = {
   },
 };
 
-// ネストしたプロパティを安全にたどります。
 console.log('読者名:', reader.profile?.name); // Kousuke
 console.log('住所:', reader.profile?.address?.city); // undefined
 
-// 左側のオブジェクト自体が null や undefined の場合も、エラーになりません。
+// ブラケット記法、配列要素、メソッド呼び出しにも使えます。
+console.log('最初のタグ:', reader.profile?.tags?.[0]); // undefined
+console.log('挨拶:', reader.greet?.()); // こんにちは
+console.log('未定義のメソッド:', reader.sayGoodbye?.()); // undefined
+
 const missingReader = null;
 console.log('読者情報:', missingReader?.profile?.name); // undefined
 
-// ブラケット記法や、配列の要素へのアクセスにも使えます。
-const firstTag = reader.profile?.tags?.[0];
-console.log('最初のタグ:', firstTag); // undefined
-
-// ?.() は、メソッドが null または undefined でないときだけ呼び出します。
-console.log('挨拶:', reader.greet?.()); // こんにちは
-console.log('未定義のメソッド:', reader.sayGoodbye?.()); // undefined
-console.log('存在しない読者の挨拶:', missingReader?.greet?.()); // undefined
-
-// ?? と組み合わせると、アクセス結果が null または undefined の場合の代替値を指定できます。
+// ?? は、左側が null または undefined の場合だけ代替値を返します。
 const readerName = missingReader?.profile?.name ?? '名前未登録';
 console.log('読者名の初期値:', readerName); // 名前未登録
-
-// ?. が短絡するのは null と undefined だけです。0 や空文字はそのまま評価されます。
 console.log('空文字の長さ:', ''?.length); // 0
 
 /* -------------------------------------------------------------
-  12. this
+  11. this とメソッド呼び出し
 -------------------------------------------------------------- */
-// this の値は、関数が定義された場所ではなく、基本的に「どのように呼び出したか」で決まります。
-// このファイルは通常のブラウザースクリプトとして読み込まれるため、トップレベルの this は window です。
-console.log('トップレベルの this:', this);
+// 通常の関数の this は、基本的に呼び出し方で決まります。
+// このファイルは通常のブラウザースクリプトなので、トップレベルの this は window です。
+console.log('トップレベルの this は window:', this === window);
 
-let sayThis = function () {
-  console.log(this);
-};
+function showThis() {
+  console.log('単独で呼び出したときの this:', this); // strict モードでは undefined
+}
 
-// strict モードで単独の関数として呼び出すと、this は undefined になります。
-sayThis();
+showThis();
 
 const car = {
   color: 'red',
-  sayThis,
-  changeColor: function (color) {
-    // メソッド呼び出しでは、呼び出し元のオブジェクトが this になります。
+  showThis,
+  changeColor(color) {
     this.color = color;
   },
 };
-// car.sayThis() の this は car です。
-car.sayThis();
 
-// スプレッド構文で作った car2 からメソッドを呼び出すと、this は car2 になります。
-const car2 = { ...car };
-car2.changeColor('white');
-console.log('色を変更した car2:', car2);
+// car.showThis() の this は car。メソッドは「どのオブジェクトから呼び出したか」で決まります。
+car.showThis();
+const anotherCar = { ...car };
+anotherCar.changeColor('white');
+console.log('色を変更した anotherCar:', anotherCar.color); // white
+console.log('元の car の色:', car.color); // red
+
+/* -------------------------------------------------------------
+  12. アロー関数と this
+-------------------------------------------------------------- */
+// アロー関数は自分自身の this を持たず、定義された場所の外側の this を引き継ぎます。
+const personWithMethods = {
+  name: 'Kousuke',
+  greet() {
+    function normalFunction() {
+      console.log('内側の通常関数の this:', this); // strict モードでは undefined
+    }
+
+    const arrowFunction = () => {
+      console.log('内側のアロー関数の this.name:', this.name);
+    };
+
+    normalFunction();
+    arrowFunction();
+  },
+};
+
+personWithMethods.greet();
+
+// アロー関数をメソッドにすると、呼び出し元のオブジェクトを this にできません。
+const arrowMethod = {
+  name: 'オブジェクトの名前',
+  greet: () => this.name,
+};
+console.log('アロー関数のメソッド:', arrowMethod.greet() === window.name);
+
+// 外側のメソッドの this をコールバック内でも使う場合、アロー関数が便利です。
+const callbackUser = {
+  name: 'Aoi',
+  greetLater() {
+    setTimeout(() => {
+      console.log('遅延実行した挨拶:', this.name);
+    }, 0);
+  },
+};
+
+callbackUser.greetLater();
+
+/* -------------------------------------------------------------
+  13. call と apply
+-------------------------------------------------------------- */
+// call / apply は関数をすぐに実行し、this と引数を指定します。
+// call は引数を順番に渡し、apply は引数を配列（または配列風オブジェクト）で渡します。
+// アロー関数の this は call / apply では変更できません。
+function describe(name, role) {
+  console.log(`${this.team} の ${name}（${role}）`);
+}
+
+describe.call({ team: '開発チーム' }, 'Aoi', 'デザイナー');
+describe.apply({ team: '学習チーム' }, ['Ren', '学習者']);
+
+/* -------------------------------------------------------------
+  14. bind
+-------------------------------------------------------------- */
+// bind は関数をすぐに実行せず、this と一部の引数を固定した新しい関数を返します。
+const describeDeveloper = describe.bind(
+  { team: 'JavaScript チーム' },
+  'Kousuke',
+);
+describeDeveloper('エンジニア');
+
+/* -------------------------------------------------------------
+  15. getter と setter
+-------------------------------------------------------------- */
+// getter はプロパティを読み取るとき、setter は値を代入するときに実行されます。
+// どちらも通常のプロパティと同じ書き方で使い、呼び出しに () は付けません。
+const pastaCalculator = {
+  servingSize: 60,
+  member: 4,
+  get total() {
+    return this.servingSize * this.member;
+  },
+  set total(newValue) {
+    this.member = newValue / this.servingSize;
+  },
+};
+
+pastaCalculator.total = 600;
+console.log('人数:', pastaCalculator.member); // 10
+console.log('必要なパスタの量:', pastaCalculator.total); // 600
+
+// getter / setter を持つプロパティはアクセサプロパティです。
+// servingSize や member のように値を直接保持するプロパティはデータプロパティです。
+
+/* -------------------------------------------------------------
+  16. Property Descriptor
+-------------------------------------------------------------- */
+// Property Descriptor はプロパティの値や属性を表します。
+// データプロパティの属性は value / writable / enumerable / configurable です。
+// Object.defineProperty で省略した属性は false になります。
+const descriptorSample = {};
+Object.defineProperty(descriptorSample, 'name', {
+  value: 'Coffee',
+  writable: true,
+  enumerable: true,
+  configurable: true,
+});
+
+console.log(
+  'name の descriptor:',
+  Object.getOwnPropertyDescriptor(descriptorSample, 'name'),
+);
+descriptorSample.name = 'Latte';
+console.log('変更後の name:', descriptorSample.name);
+console.log('列挙されるキー:', Object.keys(descriptorSample));
+
+// getter / setter の descriptor は value / writable の代わりに get / set を持ちます。
+console.log(
+  'total の descriptor:',
+  Object.getOwnPropertyDescriptor(pastaCalculator, 'total'),
+);
+
+/* -------------------------------------------------------------
+  17. 学習ポイントのまとめ
+-------------------------------------------------------------- */
+// プロパティの読み書き: ドット記法、ブラケット記法
+// 一覧取得: Object.keys / values / entries、自身のキーだけを調べる Object.hasOwn
+// コピー: スプレッド構文と Object.assign は浅いコピー、structuredClone は対応データの深いコピー
+// this: 通常の関数は呼び出し方、アロー関数は定義時の外側の this を使う
+// メソッド: this を使う場合は通常のメソッド構文を使う
