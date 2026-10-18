@@ -1,5 +1,5 @@
 #!/bin/sh
-# コミットの直前に まとめ/ のロードマップと実務ガイドを自動更新し、コミットに含めます。
+# コミットの直前に まとめ/index.html のロードマップを自動更新し、コミットに含めます。
 # 有効にするには、リポジトリで一度だけ次を実行します。
 #   git config core.hooksPath .githooks
 
@@ -10,4 +10,4 @@ if ! powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/.githooks/up
   exit 0
 fi
 
-git add "$root/まとめ/roadmap.html" "$root/まとめ/practical-guide.md"
+git add "$root/まとめ/index.html"

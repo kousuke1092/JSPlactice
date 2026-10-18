@@ -1,4 +1,4 @@
-﻿# まとめ/roadmap.html と まとめ/practical-guide.md を、学習フォルダー（基礎/ など）の内容から更新します。
+﻿# まとめ/index.html のロードマップのデータを、学習フォルダー（基礎/ など）の内容から更新します。
 # .githooks/pre-commit からコミットのたびに呼び出されます。手動で実行することもできます。
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .githooks/update-matome.ps1
 #
@@ -6,8 +6,7 @@
 # ・roadmap.json の段階（stages）ごとに、フォルダー内の「番号.章名/main.js」を章として読み取る
 # ・main.js の節見出しと「まとめ」節の箇条書き（// ・...）を取り出す
 # ・一番新しい章を「学習中」、それより前の章を「完了」、フォルダーがない予定の章を「未着手」とする
-# ・roadmap.html は <script id="roadmap-data"> の JSON だけを書き換える
-# ・practical-guide.md は AUTO マーカーの間だけを書き換え、新しい章には下書きの節を追加する
+# ・index.html は <script id="roadmap-data"> の JSON だけを書き換える（実務メモなど手書きの部分は変更しない）
 
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -16,8 +15,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $matomeDirName = 'まとめ'
 $matomeDir = Join-Path $root $matomeDirName
 $roadmapJsonPath = Join-Path $matomeDir 'roadmap.json'
-$htmlPath = Join-Path $matomeDir 'roadmap.html'
-$mdPath = Join-Path $matomeDir 'practical-guide.md'
+$htmlPath = Join-Path $matomeDir 'index.html'
 
 function Read-Text([string]$path) {
   return ([IO.File]::ReadAllText($path, $utf8)) -replace "`r`n", "`n"
@@ -118,7 +116,6 @@ foreach ($stageDef in $stageDefs) {
         sections = $info.sections
         summary = $info.summary
         topics = @()
-        note = 'none'
       }
       $lastExisting = $chapter
     } else {
@@ -132,7 +129,6 @@ foreach ($stageDef in $stageDefs) {
         sections = @()
         summary = @()
         topics = $topics
-        note = 'none'
       }
     }
     [void]$chapters.Add($chapter)
@@ -151,95 +147,7 @@ if ($lastExisting) {
 }
 
 # -------------------------------------------------------------
-# 2. practical-guide.md を更新する
-# -------------------------------------------------------------
-$md = Read-Text $mdPath
-
-# 新しい章の下書きを追加する
-foreach ($stage in $stages) {
-  foreach ($chapter in $stage.chapters) {
-    if ($chapter.status -eq 'todo') {
-      continue
-    }
-    $key = "$($stage.dir)/$($chapter.no)"
-    if ($md.Contains("<!-- chapter:$key -->")) {
-      continue
-    }
-    $stub = @(
-      "<!-- chapter:$key -->",
-      "## 【$($stage.title)】第$($chapter.no)章 $($chapter.title)",
-      '',
-      '<!-- stub -->',
-      '> 実務メモはまだありません。学習が終わったら、下の要点をもとに「実務で最低限おさえること」と「よくある間違い」を書き足してください。書き足したら `<!-- stub -->` の行を消します。',
-      '',
-      "<!-- AUTO:summary:$($key):START -->",
-      "<!-- AUTO:summary:$($key):END -->",
-      '',
-      '<!-- AUTO:new-chapters -->'
-    ) -join "`n"
-    $md = $md.Replace('<!-- AUTO:new-chapters -->', $stub)
-  }
-}
-
-# 下書きの節にある「この章の要点」を main.js のまとめから更新する
-foreach ($stage in $stages) {
-  foreach ($chapter in $stage.chapters) {
-    $key = "$($stage.dir)/$($chapter.no)"
-    $pattern = "(?s)(<!-- AUTO:summary:$([regex]::Escape($key)):START -->\n).*?(<!-- AUTO:summary:$([regex]::Escape($key)):END -->)"
-    if ($chapter.summary.Count -gt 0) {
-      $lines = @('**この章の要点**（main.js の「まとめ」から自動で反映）', '') + @($chapter.summary | ForEach-Object { "- $_" })
-    } else {
-      $lines = @('**この章の要点**: main.js に「まとめ」節を書くと、ここに自動で反映されます。')
-    }
-    $body = ($lines -join "`n") + "`n"
-    $md = [regex]::Replace($md, $pattern, { param($m) $m.Groups[1].Value + $body + $m.Groups[2].Value })
-  }
-}
-
-# 各章の実務メモが書かれているかを調べる
-foreach ($stage in $stages) {
-  foreach ($chapter in $stage.chapters) {
-    $marker = "<!-- chapter:$($stage.dir)/$($chapter.no) -->"
-    $start = $md.IndexOf($marker)
-    if ($start -lt 0) {
-      continue
-    }
-    $rest = $md.Substring($start + $marker.Length)
-    $endCandidates = @($rest.IndexOf('<!-- chapter:'), $rest.IndexOf('<!-- AUTO:new-chapters -->')) | Where-Object { $_ -ge 0 }
-    $end = if (@($endCandidates).Count -gt 0) { ($endCandidates | Measure-Object -Minimum).Minimum } else { $rest.Length }
-    $chapter.note = if ($rest.Substring(0, $end).Contains('<!-- stub -->')) { 'stub' } else { 'written' }
-  }
-}
-
-# 学習状況の表を更新する
-$rows = New-Object System.Collections.ArrayList
-[void]$rows.Add('| 段階 | 章 | 状態 | 実務メモ |')
-[void]$rows.Add('| --- | --- | --- | --- |')
-$remaining = 0
-foreach ($stage in $stages) {
-  foreach ($chapter in $stage.chapters) {
-    if ($chapter.status -eq 'todo') {
-      $remaining++
-      continue
-    }
-    $state = if ($chapter.status -eq 'current') { '📍 学習中' } else { '✅ 完了' }
-    $note = if ($chapter.note -eq 'written') { '作成済み' } else { '未作成' }
-    [void]$rows.Add("| $($stage.title) | [第$($chapter.no)章 $($chapter.title)](../$($chapter.path)/) | $state | $note |")
-  }
-}
-[void]$rows.Add('')
-[void]$rows.Add("ロードマップ上の残りは **$remaining 章** です。全体像は [roadmap.html](./roadmap.html) で確認できます。")
-$progress = ($rows -join "`n") + "`n"
-$md = [regex]::Replace(
-  $md,
-  '(?s)(<!-- AUTO:progress:START -->\n).*?(<!-- AUTO:progress:END -->)',
-  { param($m) $m.Groups[1].Value + $progress + $m.Groups[2].Value }
-)
-
-Write-TextIfChanged $mdPath $md
-
-# -------------------------------------------------------------
-# 3. roadmap.html のデータを更新する
+# 2. index.html のデータを更新する
 # -------------------------------------------------------------
 $data = [ordered]@{
   title = $roadmap.title
