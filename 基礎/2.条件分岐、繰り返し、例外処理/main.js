@@ -1,113 +1,207 @@
 'use strict';
 
-/* -------------------------------------------------------------
-  JavaScript: 条件分岐・繰り返し・例外処理
-------------------------------------------------------------- */
+/* =============================================================
+  第2章: 条件分岐、繰り返し、例外処理
+  -------------------------------------------------------------
+  この章で学ぶこと
+  ・if 文と truthy / falsy
+  ・for / while / do...while
+  ・forEach / for...of / for...in
+  ・break と continue
+  ・throw と try...catch...finally
+  ・switch 文
 
-console.log('=== JavaScript: 条件分岐・繰り返し・例外処理 ===');
+  実行方法
+  ・index.html をブラウザーで開き、開発者ツールのコンソールで結果を確認します。
+============================================================= */
+console.log('=== 第2章: 条件分岐、繰り返し、例外処理 ===');
 
 /* -------------------------------------------------------------
-  1. 条件分岐
-------------------------------------------------------------- */
-if (true) {
-  console.log('条件が真です');
-} else if (false) {
-  console.log('条件が偽です');
+  1. if 文
+-------------------------------------------------------------- */
+// 条件が true のときだけ処理を実行します。
+// else if で条件を追加し、どれにも当てはまらないときは else を実行します。
+const temperature = 18;
+
+if (temperature >= 25) {
+  console.log('暑い');
+} else if (temperature >= 15) {
+  console.log('過ごしやすい'); // こちらが実行される
 } else {
-  console.log('どちらでもない場合');
+  console.log('寒い');
+}
+
+/* -------------------------------------------------------------
+  2. truthy と falsy
+-------------------------------------------------------------- */
+// 条件式には真偽値以外も書けます。その場合、値は true か false として扱われます。
+// false として扱われる値を falsy、それ以外を truthy と呼びます。
+// falsy な値: false, 0, -0, 0n, ''（空文字）, null, undefined, NaN
+// 参考: https://developer.mozilla.org/ja/docs/Glossary/Falsy
+if (0) {
+  console.log('実行されない');
+} else if ('') {
+  console.log('実行されない');
+} else if (null) {
+  console.log('実行されない');
+} else {
+  console.log('0、空文字、null はすべて falsy');
+}
+
+// 空の配列やオブジェクトは truthy です。
+if ([] && {}) {
+  console.log('空の配列・オブジェクトは truthy');
+}
+
+/* -------------------------------------------------------------
+  3. for / while / do...while
+-------------------------------------------------------------- */
+// for: 回数が決まっている繰り返しに使います。
+// for (初期化; 条件; 更新) の順に書きます。
+for (let i = 0; i < 3; i++) {
+  console.log('for:', i); // 0, 1, 2
+}
+
+// while: 条件が true の間、繰り返します。
+let count = 0;
+while (count < 3) {
+  console.log('while:', count); // 0, 1, 2
+  count++;
+}
+
+// do...while: 処理の後に条件を確認するため、最低1回は実行されます。
+let retry = 10;
+do {
+  console.log('do...while:', retry); // 条件は false だが1回だけ実行される
+  retry++;
+} while (retry < 5);
+
+/*
+  【注意】
+  ・while では条件がいつか false になるように更新処理を書きます。
+    忘れると無限ループになり、ブラウザーが固まります。
+*/
+
+/* -------------------------------------------------------------
+  4. forEach / for...of / for...in
+-------------------------------------------------------------- */
+const numbers = [10, 20, 30];
+
+// forEach: 配列の各要素に対して、渡した関数を実行します。
+numbers.forEach((number, index) => {
+  console.log('forEach:', index, number);
+});
+
+// for...of: 配列や文字列など、反復可能なものの「値」を順に取り出します。
+for (const number of numbers) {
+  console.log('for...of:', number);
+}
+
+// for...in: オブジェクトの「キー」を順に取り出します。
+const person = { name: 'John', age: 30 };
+for (const key in person) {
+  console.log('for...in:', key, person[key]);
 }
 
 /*
-  Tips: Truthy と Falsy
-  JavaScript では、条件式の評価において、値が真（truthy）か偽（falsy）かを判断します。
-  MDN Web Docsの「Truthy and Falsy」ページでは、どの値がtruthyでどの値がfalsyであるかを詳しく説明しています。
-  参考リンク: https://developer.mozilla.org/ja/docs/Glossary/Truthy
+  【ポイント】
+  ・配列の値を順に使う → for...of または forEach
+  ・オブジェクトのキーを順に使う → for...in（または Object.keys。第6章で扱います）
 */
-if (0) {
-  console.log('これは実行されません');
-} else if ('') {
-  console.log('これも実行されません');
-} else if (null) {
-  console.log('これも実行されません');
-}
 
 /* -------------------------------------------------------------
-  2. 繰り返し処理
-------------------------------------------------------------- */
-// for ループは、指定した回数だけ繰り返し処理を行います。
-for (let i = 0; i < 5; i++) {
-  console.log('forループ:', i);
-}
-
-// while ループは、条件が真である限り繰り返し処理を行います。
-let count = 0;
-while (count < 5) {
-  console.log('whileループ:', count);
-  count++;
-}
-// do...while ループは条件を後で評価するため、少なくとも1回は実行されます。
-do {
-  console.log('do...whileループ:', count);
-  count--;
-} while (count > 0);
-
-// forEach メソッドは、配列の各要素に対して指定した関数を実行します。
-const numbers = [1, 2, 3, 4, 5];
-numbers.forEach((num) => {
-  console.log('forEachループ:', num);
-});
-
-// for...of ループは、反復可能なオブジェクト（配列や文字列など）の要素を順に処理します。
-for (const num of numbers) {
-  console.log('for-ofループ:', num);
-}
-
-// for...in ループは、オブジェクトの列挙可能なプロパティを順に処理します。
-const person = { name: 'John', age: 30 };
-for (const key in person) {
-  console.log('for-inループ:', key, person[key]);
-}
-
-// continue 文は、現在の反復をスキップして次の反復に進みます。
+  5. break と continue
+-------------------------------------------------------------- */
+// continue: 今回の繰り返しだけをスキップして、次へ進みます。
 for (let i = 0; i < 5; i++) {
   if (i === 2) {
-    continue; // iが2のときはスキップ
+    continue;
   }
-  console.log('continue文:', i);
+  console.log('continue:', i); // 0, 1, 3, 4
+}
+
+// break: 繰り返しそのものを終了します。
+for (let i = 0; i < 5; i++) {
+  if (i === 2) {
+    break;
+  }
+  console.log('break:', i); // 0, 1
 }
 
 /* -------------------------------------------------------------
-  3. 例外処理
-------------------------------------------------------------- */
-// Error オブジェクトを使って例外をスローし、try...catch 文で捕捉して処理できます。
-// finally ブロックは、例外の有無にかかわらず実行する処理を記述します。
-// 例外を握りつぶすこともできますが、通常は例外を再スローするか、適切なエラーハンドリングを行うことが推奨されます。
+  6. 例外処理（throw / try...catch...finally）
+-------------------------------------------------------------- */
+// throw: エラー（例外）を発生させます。通常は Error オブジェクトを渡します。
+// try: 例外が起きるかもしれない処理を書きます。
+// catch: 例外が起きたときの処理を書きます。引数で Error を受け取れます。
+// finally: 例外の有無にかかわらず、最後に必ず実行されます。
 try {
+  console.log('try: 処理を開始');
   throw new Error('これは例外です');
+  // throw の後の処理は実行されません。
 } catch (error) {
-  console.error('例外が発生しました:', error.message);
+  console.log('catch:', error.message); // これは例外です
 } finally {
-  console.log('例外処理が終了しました');
+  console.log('finally: 必ず実行される');
 }
 
+// 実際の例: 入力をチェックして、不正なら例外にする
+function divide(a, b) {
+  if (b === 0) {
+    throw new Error('0 で割ることはできません');
+  }
+  return a / b;
+}
+
+try {
+  console.log('10 / 2:', divide(10, 2)); // 5
+  console.log('10 / 0:', divide(10, 0)); // 例外が発生し、catch へ移る
+} catch (error) {
+  console.log('エラー:', error.message); // 0 で割ることはできません
+}
+
+/*
+  【注意】
+  ・catch で何もせずに例外を無視（握りつぶし）すると、不具合の原因が分かりにくくなります。
+  ・ログを出す、利用者に伝える、もう一度 throw するなど、適切に対処します。
+*/
+
 /* -------------------------------------------------------------
-  4. switch文
-------------------------------------------------------------- */
-// switch 文は、複数の条件分岐を簡潔に書くための構文です。
+  7. switch 文
+-------------------------------------------------------------- */
+// 1つの値をいくつかの候補と === で比較して、一致した case を実行します。
+// どれにも一致しないときは default を実行します。
 const vegetable = 'tomato';
+
 switch (vegetable) {
   case 'carrot': {
     const message = '人参です';
-    console.log(`これは ${message}`);
+    console.log(`switch: これは${message}`);
     break;
   }
   case 'tomato': {
     const message = 'トマトです';
-    console.log(`これは ${message}`);
+    console.log(`switch: これは${message}`); // こちらが実行される
     break;
   }
   default: {
     const message = 'その他の野菜です';
-    console.log(`これは ${message}`);
+    console.log(`switch: これは${message}`);
   }
 }
+
+/*
+  【注意】
+  ・break を書かないと、次の case の処理も続けて実行されます（フォールスルー）。
+  ・case ごとに {} で囲むと、同じ変数名（message）を case ごとに宣言できます。
+*/
+
+/* -------------------------------------------------------------
+  8. まとめ
+-------------------------------------------------------------- */
+// ・条件式では truthy / falsy が使われる。falsy な値は8つだけ覚えておく
+// ・for は回数が決まった繰り返し、while は条件で続ける繰り返し
+// ・配列の値は for...of / forEach、オブジェクトのキーは for...in
+// ・continue は1回分スキップ、break はループを終了
+// ・try...catch で例外を捕まえ、finally は必ず実行される
+// ・switch では case ごとに break を忘れない

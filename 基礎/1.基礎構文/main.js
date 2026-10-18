@@ -1,103 +1,115 @@
 'use strict';
 
-/* -------------------------------------------------------------
-  JavaScript: 基礎まとめ
-------------------------------------------------------------- */
+/* =============================================================
+  第1章: 基礎構文
+  -------------------------------------------------------------
+  この章で学ぶこと
+  ・変数と定数（let / const）
+  ・データ型、配列、オブジェクトの基本
+  ・型変換と typeof
+  ・関数の基本
+  ・算術・代入・インクリメント・論理・比較演算子
+  ・Null 合体演算子、論理否定、三項演算子
 
-console.log('=== JavaScript: 基礎まとめ ===');
+  実行方法
+  ・index.html をブラウザーで開き、開発者ツールのコンソールで結果を確認します。
+============================================================= */
+console.log('=== 第1章: 基礎構文 ===');
 
 /* -------------------------------------------------------------
   1. 変数と定数
-------------------------------------------------------------- */
-// 変数: 値が変わる可能性がある
-let name = 'John Doe';
-
-// 定数: 一度決めたら変更しない
+-------------------------------------------------------------- */
+// let: 後から値を入れ替える（再代入する）可能性がある変数に使います。
+// const: 一度決めたら再代入しない値に使います。
+let fullName = 'John Doe';
 const jpTaxRate = 0.1;
 
-// JavaScript では camelCase を基本に書く
-let firstName = 'John';
+// let で宣言した変数は再代入できます。
+fullName = 'Jane Doe';
+console.log('再代入後の fullName:', fullName); // Jane Doe
+console.log('消費税率:', jpTaxRate); // 0.1
 
-// 変数の再代入
-name = 'Jane Doe';
+// 変数名は camelCase（2語目以降の先頭を大文字）で書くのが一般的です。
+const firstName = 'John';
+console.log('firstName:', firstName); // John
 
-// 変数は1つずつ宣言すると、初期値や再代入の有無が分かりやすくなります。
-const name1 = 'John';
-const name2 = 'Jane';
-const name3 = 'Bob';
+/*
+  【ポイント】
+  ・迷ったら const を使い、再代入が必要なときだけ let を使います。
+  ・変数は1つずつ宣言すると、初期値や再代入の有無が分かりやすくなります。
+*/
 
 /* -------------------------------------------------------------
   2. データ型
-------------------------------------------------------------- */
+-------------------------------------------------------------- */
 // 文字列（String）
-let message = 'Hello, World!';
+const message = 'Hello, World!';
 
-/* Tips: クォートの違い
-- シングルクォート: 一般的な文字列
-- ダブルクォート: 同様に文字列を囲む
-- バッククォート: テンプレートリテラル。変数や式を埋め込める
-*/
-let singleQuote = 'Hello, World!';
-let doubleQuote = 'Hello, World!';
-let backtickQuote = `Hello, World!`;
+// 数値（Number）: 整数も小数も同じ Number 型です。
+const age = 30;
 
-// 数値（Number）
-let age = 30;
+// 真偽値（Boolean）: true または false
+const isAdult = true;
 
-// 真偽値（Boolean）
-let isAdult = true;
+// null: 「値がない」ことを意図的に表します。
+const emptyValue = null;
 
-// 配列（Array）
-let numbers = [1, 2, 3, 4, 5];
+// undefined: 値がまだ代入されていないことを表します。
+let notAssigned;
 
-// オブジェクト（Object）
-let person = {
-  name: 'John Doe',
-  age: 30,
-};
+console.log('message:', message, typeof message); // Hello, World! string
+console.log('age:', age, typeof age); // 30 number
+console.log('isAdult:', isAdult, typeof isAdult); // true boolean
+console.log('emptyValue:', emptyValue); // null
+console.log('notAssigned:', notAssigned); // undefined
 
-// null
-let emptyValue = null;
-
-console.log('message:', message);
-console.log('age:', age);
-console.log('isAdult:', isAdult);
-console.log('numbers:', numbers);
-console.log('person:', person);
+// --- 文字列のクォート ---
+// シングルクォート・ダブルクォート: どちらも普通の文字列です。
+// バッククォート: テンプレートリテラル。${} の中に変数や式を埋め込めます。
+const singleQuote = 'Hello';
+const doubleQuote = "Hello";
+const templateLiteral = `${singleQuote}, ${age + 1}歳`;
+console.log('クォートの比較:', singleQuote === doubleQuote); // true
+console.log('テンプレートリテラル:', templateLiteral); // Hello, 31歳
 
 /* -------------------------------------------------------------
   3. 配列
-------------------------------------------------------------- */
-// 配列の宣言
-let fruits = [];
+-------------------------------------------------------------- */
+// 配列は、複数の値を順番付きでまとめて管理します。
+// 要素の番号（インデックス）は 0 から始まります。
+const fruits = [];
 
-// 末尾に要素を追加
+// push: 末尾に要素を追加します。
 fruits.push('Apple');
 fruits.push('Banana');
 fruits.push('Cherry');
+console.log('追加後の fruits:', fruits); // ['Apple', 'Banana', 'Cherry']
 
-// 配列の要素にアクセス
-let firstFruit = fruits[0];
+// [番号] で要素を取り出します。
+console.log('先頭の要素:', fruits[0]); // Apple
 
-// 配列の最後の要素を削除
+// pop: 末尾の要素を削除します。
 fruits.pop();
+console.log('削除後の fruits:', fruits); // ['Apple', 'Banana']
 
-// 配列の長さ
-let fruitsLength = fruits.length;
+// length: 要素の数を返します。
+console.log('要素の数:', fruits.length); // 2
 
-console.log('fruits:', fruits);
-console.log('firstFruit:', firstFruit);
-console.log('fruitsLength:', fruitsLength);
+/*
+  【ポイント】
+  ・const で宣言した配列でも、push や pop で中身は変更できます。
+  ・const が防ぐのは「変数への再代入」だけです（第4章で詳しく扱います）。
+*/
 
 /* -------------------------------------------------------------
   4. オブジェクト
-------------------------------------------------------------- */
-// オブジェクトの宣言
-let user = {
-  name: 'John Doe', // プロパティ
+-------------------------------------------------------------- */
+// オブジェクトは、キー（プロパティ名）と値の組み合わせでデータを管理します。
+// 値に関数を持つプロパティは「メソッド」と呼びます。
+const user = {
+  name: 'John Doe',
   age: 30,
-  greet: function () {
-    // メソッド
+  greet() {
     console.log('Hello!');
   },
   address: {
@@ -107,185 +119,197 @@ let user = {
 };
 
 // プロパティの取得
-let userName = user.name;
+console.log('名前:', user.name); // John Doe
+
+// ネストしたオブジェクトのプロパティ取得
+console.log('都市:', user.address.city); // Tokyo
 
 // プロパティの追加
 user.gender = 'Male';
 
-// プロパティの削除（※取扱注意）
+// プロパティの削除
 delete user.age;
 
 // メソッドの呼び出し
-user.greet();
+user.greet(); // Hello!
 
-// ネストしたオブジェクトのプロパティ取得
-let userCity = user.address.city;
+console.log('変更後の user:', user);
 
-console.log('userName:', userName);
-console.log('userCity:', userCity);
-console.log('user:', user);
+/*
+  【注意】
+  ・delete はオブジェクトの形を変えてしまうため、多用は避けます。
+  ・オブジェクトの詳しい使い方は第6章で扱います。
+*/
 
 /* -------------------------------------------------------------
   5. 型変換
-------------------------------------------------------------- */
-// 数値 -> 文字列
-let numToStr = String(42);
+-------------------------------------------------------------- */
+// String() / Number() / Boolean() で、値を別の型に変換できます。
+const numToStr = String(42);
+const strToNum = Number('42');
+const strToBool = Boolean('Hello');
 
-// 文字列 -> 数値
-let strToNum = Number('42');
+console.log('数値 → 文字列:', numToStr, typeof numToStr); // 42 string
+console.log('文字列 → 数値:', strToNum, typeof strToNum); // 42 number
+console.log('文字列 → 真偽値:', strToBool, typeof strToBool); // true boolean
 
-// 文字列 -> 真偽値
-let strToBool = Boolean('Hello');
+// 数値に変換できない文字列は NaN（Not a Number）になります。
+console.log('変換できない文字列:', Number('abc')); // NaN
 
-console.log('numToStr:', numToStr, typeof numToStr);
-console.log('strToNum:', strToNum, typeof strToNum);
-console.log('strToBool:', strToBool, typeof strToBool);
-
-// typeof 演算子で型を確認
-// tips: 配列・nullの型は object になる
-console.log('typeof numToStr:', typeof numToStr);
-console.log('typeof strToNum:', typeof strToNum);
-console.log('typeof strToBool:', typeof strToBool);
+// typeof 演算子で型を確認できます。
+// 配列と null は "object" になる点に注意します。
+console.log('typeof 配列:', typeof [1, 2, 3]); // object
+console.log('typeof null:', typeof null); // object
+console.log('配列かどうか:', Array.isArray([1, 2, 3])); // true
 
 /* -------------------------------------------------------------
   6. 関数
-------------------------------------------------------------- */
-// 関数は処理をまとめて再利用できる、初期値を設定できる、引数の数が可変などの特徴がある
+-------------------------------------------------------------- */
+// 関数は、処理をひとまとまりにして名前を付け、何度でも呼び出せる仕組みです。
+// 引数には初期値（デフォルト引数）を設定できます。
 function greet(name1, name2 = 'Guest') {
   return `Hello, ${name1} and ${name2}!`;
 }
 
-let greeting = greet('Alice', 'Bob');
-console.log(greeting);
+console.log('引数を2つ渡す:', greet('Alice', 'Bob')); // Hello, Alice and Bob!
+console.log('引数を1つ渡す:', greet('Alice')); // Hello, Alice and Guest!
+
+// 関数の詳しい使い方は第3章で扱います。
 
 /* -------------------------------------------------------------
   7. 算術演算子
-------------------------------------------------------------- */
-let add = 5 + 3; // 足し算
-let subtract = 5 - 3; // 引き算
-let multiply = 5 * 3; // 掛け算
-let exponent = 5 ** 3; // 累乗
-let divide = 5 / 3; // 割り算
-let remainder = 5 % 3; // 余り
-
-console.log('add:', add);
-console.log('subtract:', subtract);
-console.log('multiply:', multiply);
-console.log('exponent:', exponent);
-console.log('divide:', divide);
-console.log('remainder:', remainder);
+-------------------------------------------------------------- */
+console.log('足し算 5 + 3:', 5 + 3); // 8
+console.log('引き算 5 - 3:', 5 - 3); // 2
+console.log('掛け算 5 * 3:', 5 * 3); // 15
+console.log('割り算 5 / 3:', 5 / 3); // 1.6666666666666667
+console.log('余り 5 % 3:', 5 % 3); // 2
+console.log('累乗 5 ** 3:', 5 ** 3); // 125
 
 /* -------------------------------------------------------------
   8. 代入演算子の省略記法
-------------------------------------------------------------- */
+-------------------------------------------------------------- */
+// 「x = x + 3」のような計算と代入を短く書けます。
 let x = 5;
 x += 3; // x = x + 3
+console.log('x += 3:', x); // 8
 
 let y = 5;
 y -= 3; // y = y - 3
+console.log('y -= 3:', y); // 2
 
 let z = 5;
 z *= 3; // z = z * 3
+console.log('z *= 3:', z); // 15
 
-let w = 5;
+let w = 6;
 w /= 3; // w = w / 3
-
-console.log('x:', x);
-console.log('y:', y);
-console.log('z:', z);
-console.log('w:', w);
+console.log('w /= 3:', w); // 2
 
 /* -------------------------------------------------------------
   9. インクリメント / デクリメント
-------------------------------------------------------------- */
+-------------------------------------------------------------- */
+// ++ は1増やし、-- は1減らします。
+// 前置（++count）: 先に増やしてから値を返します。
+// 後置（count++）: 今の値を返してから増やします。
 let count = 0;
 
-let preIncrement = ++count; // まず count を1増やしてから代入
-let postIncrement = count++; // まず今の値を代入してから1増やす
-let preDecrement = --count; // まず count を1減らしてから代入
-let postDecrement = count--; // まず今の値を代入してから1減らす
+const preIncrement = ++count; // count を 1 にしてから 1 を代入
+console.log('前置 ++:', preIncrement, 'count:', count); // 1 count: 1
 
-console.log('count:', count);
-console.log('preIncrement:', preIncrement);
-console.log('postIncrement:', postIncrement);
-console.log('preDecrement:', preDecrement);
-console.log('postDecrement:', postDecrement);
+const postIncrement = count++; // 1 を代入してから count を 2 にする
+console.log('後置 ++:', postIncrement, 'count:', count); // 1 count: 2
+
+const preDecrement = --count; // count を 1 にしてから 1 を代入
+console.log('前置 --:', preDecrement, 'count:', count); // 1 count: 1
+
+const postDecrement = count--; // 1 を代入してから count を 0 にする
+console.log('後置 --:', postDecrement, 'count:', count); // 1 count: 0
 
 /* -------------------------------------------------------------
   10. 論理演算子
-------------------------------------------------------------- */
-let andResult = true && false; // AND
-let orResult = true || false; // OR
-let notResult = !true; // NOT
-
-console.log('andResult:', andResult);
-console.log('orResult:', orResult);
-console.log('notResult:', notResult);
+-------------------------------------------------------------- */
+// &&（AND）: 両方が true なら true
+// ||（OR） : どちらかが true なら true
+// ! （NOT）: true と false を反転
+console.log('true && false:', true && false); // false
+console.log('true || false:', true || false); // true
+console.log('!true:', !true); // false
 
 /* -------------------------------------------------------------
   11. 比較演算子
-------------------------------------------------------------- */
-let isGreaterThan = 5 > 3; // 大なり
-let isLessThan = 5 < 3; // 小なり
-let isGreaterThanOrEqual = 5 >= 3; // 以上
-let isLessThanOrEqual = 5 <= 3; // 以下
-let isEqual = 5 == 5; // 等価比較
-let isNotEqual = 5 != 3; // 不等価比較
-let isStrictEqual = 5 === 5; // 厳密等価比較
-let isNotStrictEqual = 5 !== 3; // 厳密不等価比較
+-------------------------------------------------------------- */
+console.log('5 > 3:', 5 > 3); // true（大なり）
+console.log('5 < 3:', 5 < 3); // false（小なり）
+console.log('5 >= 3:', 5 >= 3); // true（以上）
+console.log('5 <= 3:', 5 <= 3); // false（以下）
 
-console.log('isGreaterThan:', isGreaterThan);
-console.log('isLessThan:', isLessThan);
-console.log('isGreaterThanOrEqual:', isGreaterThanOrEqual);
-console.log('isLessThanOrEqual:', isLessThanOrEqual);
-console.log('isEqual:', isEqual);
-console.log('isNotEqual:', isNotEqual);
-console.log('isStrictEqual:', isStrictEqual);
-console.log('isNotStrictEqual:', isNotStrictEqual);
+// --- == と === の違い ---
+// ==（等価）は型を変換してから比較します。
+// ===（厳密等価）は型も含めて比較します。
+console.log("5 == '5':", 5 == '5'); // true
+console.log("5 === '5':", 5 === '5'); // false
+console.log("5 != '5':", 5 != '5'); // false
+console.log("5 !== '5':", 5 !== '5'); // true
 
-/*
-  Tips:
-  厳格等価比較でオブジェクトや配列を比較すると、参照が同じ場合のみ true になる
-  参照が同じというのは、同じオブジェクトや配列を指している場合です。
-  新しいオブジェクトや配列を作成すると、たとえ内容が同じでも参照は異なるため、比較結果は false になります。
-*/
+// --- オブジェクトの比較 ---
+// オブジェクトや配列は、中身ではなく「同じものを指しているか（参照）」で比較されます。
+// 内容が同じでも、別々に作ったオブジェクトは false になります。
 const coffee1 = { type: 'Latte' };
 const coffee2 = { type: 'Latte' };
 const coffee3 = coffee1;
 
-console.log('coffee1 === coffee2:', coffee1 === coffee2); // false
-console.log('coffee1 === coffee3:', coffee1 === coffee3); // true
+console.log('coffee1 === coffee2:', coffee1 === coffee2); // false（別のオブジェクト）
+console.log('coffee1 === coffee3:', coffee1 === coffee3); // true（同じオブジェクト）
+
+// --- 文字列の比較 ---
+// 文字列は文字コードの順序で比較されます。大文字は小文字より前になります。
+console.log("'a' < 'b':", 'a' < 'b'); // true
+console.log("'A' < 'a':", 'A' < 'a'); // true
 
 /*
-  Tips:
-  文字列の比較は、文字コードの順序に基づいて行われます。
+  【ポイント】
+  ・比較には基本的に === と !== を使います。
 */
-const str1 = 'a';
-const str2 = 'b';
-console.log('str1 < str2:', str1 < str2);
-
-const str3 = 'A';
-const str4 = 'a';
-console.log('str3 < str4:', str3 < str4);
 
 /* -------------------------------------------------------------
-  12. Null 合体演算子
-------------------------------------------------------------- */
-// Null合体演算子（??）は、左側の値が null または undefined の場合に右側の値を返す演算子です。
+  12. Null 合体演算子（??）
+-------------------------------------------------------------- */
+// 左側が null または undefined のときだけ、右側の値を返します。
+console.log("null ?? 'Default':", null ?? 'Default'); // Default
+console.log("undefined ?? 'Default':", undefined ?? 'Default'); // Default
 
-let value1 = '' ?? 'Default Value'; // 空文字は null ではないので、value1 は '' になります
+// 空文字や 0 は null / undefined ではないため、左側の値がそのまま使われます。
+console.log("'' ?? 'Default':", '' ?? 'Default'); // ''
+console.log("0 ?? 'Default':", 0 ?? 'Default'); // 0
 
-/* -------------------------------------------------------------
-  13. 論理否定演算子
-------------------------------------------------------------- */
-// 論理否定演算子（!）は、真偽値を反転させる演算子です。
-let isFalse = !true; // isFalse は false になります
-let isTrue = !!true; // isTrue は true になります（!!で二重否定）
-
-let castedFalse = !0; // 0 は falsy なので、!0 は true になります
+// || は falsy な値（''、0 など）でも右側を返すため、結果が異なります。
+console.log("0 || 'Default':", 0 || 'Default'); // Default
 
 /* -------------------------------------------------------------
-  14. 三項演算子
-------------------------------------------------------------- */
-// 三項演算子（条件演算子）は、条件式に基づいて値を選択するための演算子です。
-let result = true ? 'Value if true' : 'Value if false'; // result は 'Value if true' になります
+  13. 論理否定演算子（!）
+-------------------------------------------------------------- */
+// ! は値を真偽値に変換してから反転します。
+console.log('!true:', !true); // false
+console.log('!0:', !0); // true（0 は falsy）
+
+// !! と2回続けると、値を真偽値に変換できます。
+console.log("!!'Hello':", !!'Hello'); // true
+console.log("!!'':", !!''); // false
+
+/* -------------------------------------------------------------
+  14. 三項演算子（条件演算子）
+-------------------------------------------------------------- */
+// 「条件 ? true のときの値 : false のときの値」の形で、条件に応じて値を選びます。
+const score = 80;
+const result = score >= 60 ? '合格' : '不合格';
+console.log('判定結果:', result); // 合格
+
+/* -------------------------------------------------------------
+  15. まとめ
+-------------------------------------------------------------- */
+// ・変数は const を基本にし、再代入が必要なときだけ let を使う
+// ・typeof で型を確認できる。ただし配列と null は "object" になる
+// ・比較は === / !== を使う。オブジェクトは参照で比較される
+// ・?? は null / undefined のときだけ、|| は falsy のときに右側を返す
+// ・三項演算子で、条件に応じた値を1行で選べる
