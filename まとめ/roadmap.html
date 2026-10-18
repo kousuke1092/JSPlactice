@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JavaScript 学習ロードマップ</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --surface-muted: #f0f2f5;
+        --text: #1d2330;
+        --text-muted: #5d6677;
+        --border: #dde1e8;
+        --accent: #2f6fdb;
+        --accent-soft: #e6eefc;
+        --done: #1f8a5b;
+        --done-soft: #e3f4ec;
+        --todo: #8a93a3;
+        --todo-soft: #eef0f3;
+        --shadow: 0 1px 3px rgba(20, 30, 50, 0.08);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14171d;
+          --surface: #1c2028;
+          --surface-muted: #242a34;
+          --text: #e6e9ef;
+          --text-muted: #a0a8b6;
+          --border: #313846;
+          --accent: #6b9cff;
+          --accent-soft: #22324f;
+          --done: #4cc38a;
+          --done-soft: #1d3a2d;
+          --todo: #7d8696;
+          --todo-soft: #262b34;
+          --shadow: none;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', Meiryo, sans-serif;
+        line-height: 1.7;
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      .page {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+
+      header h1 {
+        margin: 0 0 4px;
+        font-size: 1.75rem;
+      }
+
+      .lead {
+        margin: 0 0 24px;
+        color: var(--text-muted);
+      }
+
+      h2 {
+        margin: 40px 0 12px;
+        font-size: 1.25rem;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+
+      /* 進捗のサマリー */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .stat {
+        padding: 16px;
+      }
+
+      .stat-label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .stat-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .stat-value small {
+        font-size: 0.9rem;
+        font-weight: 400;
+        color: var(--text-muted);
+      }
+
+      .progress {
+        height: 10px;
+        border-radius: 999px;
+        background: var(--todo-soft);
+        overflow: hidden;
+        display: flex;
+      }
+
+      .progress-done {
+        background: var(--done);
+      }
+
+      .progress-current {
+        background: var(--accent);
+      }
+
+      .progress-caption {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 6px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      /* 現在地 */
+      .current {
+        border: 2px solid var(--accent);
+      }
+
+      .current-label {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .current h3 {
+        margin: 8px 0 4px;
+        font-size: 1.35rem;
+      }
+
+      .current-meta {
+        margin: 0 0 12px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0 0;
+      }
+
+      .links a {
+        padding: 4px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface-muted);
+        text-decoration: none;
+        font-size: 0.9rem;
+      }
+
+      .next {
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-size: 0.95rem;
+      }
+
+      /* 段階の一覧 */
+      .stage-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+      }
+
+      .stage-pill {
+        padding: 14px 16px;
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .stage-pill.is-active {
+        border-color: var(--accent);
+      }
+
+      .stage-pill-title {
+        font-weight: 700;
+      }
+
+      .stage-pill-count {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+
+      .stage {
+        margin-top: 24px;
+      }
+
+      .stage-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4px 16px;
+        margin-bottom: 8px;
+      }
+
+      .stage-header h3 {
+        margin: 0;
+        font-size: 1.1rem;
+      }
+
+      .stage-goal {
+        margin: 0 0 12px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+
+      /* 章のタイムライン */
+      .timeline {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .chapter {
+        position: relative;
+        padding-left: 32px;
+      }
+
+      .chapter::before {
+        content: '';
+        position: absolute;
+        left: 9px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--border);
+      }
+
+      .chapter:first-child::before {
+        top: 18px;
+      }
+
+      .chapter:last-child::before {
+        bottom: calc(100% - 18px);
+      }
+
+      .marker {
+        position: absolute;
+        left: 0;
+        top: 9px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--todo);
+        background: var(--surface);
+        display: grid;
+        place-items: center;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #fff;
+      }
+
+      .is-done .marker {
+        border-color: var(--done);
+        background: var(--done);
+      }
+
+      .is-current .marker {
+        border-color: var(--accent);
+        background: var(--accent);
+        box-shadow: 0 0 0 4px var(--accent-soft);
+      }
+
+      .chapter details {
+        margin-bottom: 8px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+
+      .is-current details {
+        border-color: var(--accent);
+      }
+
+      .chapter summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
+        padding: 8px 14px;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .chapter summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .chapter summary::after {
+        content: '＋';
+        margin-left: auto;
+        color: var(--text-muted);
+      }
+
+      .chapter details[open] summary::after {
+        content: '－';
+      }
+
+      .chapter-title {
+        font-weight: 600;
+      }
+
+      .is-todo .chapter-title {
+        color: var(--text-muted);
+      }
+
+      .badge {
+        padding: 0 8px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .badge-done {
+        background: var(--done-soft);
+        color: var(--done);
+      }
+
+      .badge-current {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .badge-todo {
+        background: var(--todo-soft);
+        color: var(--todo);
+      }
+
+      .chapter-body {
+        padding: 0 14px 12px;
+        font-size: 0.9rem;
+      }
+
+      .chapter-body h4 {
+        margin: 8px 0 4px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .chapter-body ul {
+        margin: 0;
+        padding-left: 1.2em;
+      }
+
+      .chapter-body .links {
+        margin-top: 10px;
+      }
+
+      /* 残りの項目 */
+      .remaining {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+      }
+
+      .remaining h3 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+      }
+
+      .remaining ol {
+        margin: 0;
+        padding-left: 1.4em;
+      }
+
+      .empty {
+        color: var(--text-muted);
+      }
+
+      footer {
+        margin-top: 48px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      footer code {
+        padding: 0 4px;
+        border-radius: 4px;
+        background: var(--surface-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <h1 id="title">JavaScript 学習ロードマップ</h1>
+        <p class="lead">学習の全体像、現在地、残りの項目を確認するページです。</p>
+      </header>
+
+      <section aria-labelledby="summary-heading">
+        <h2 id="summary-heading" hidden>進捗</h2>
+        <div class="stats" id="stats"></div>
+        <div class="card">
+          <div class="progress" id="progress-bar" role="img"></div>
+          <div class="progress-caption" id="progress-caption"></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="current-heading">
+        <h2 id="current-heading">現在地</h2>
+        <div id="current"></div>
+      </section>
+
+      <section aria-labelledby="overview-heading">
+        <h2 id="overview-heading">全体像</h2>
+        <div class="stage-strip" id="stage-strip"></div>
+        <div id="stages"></div>
+      </section>
+
+      <section aria-labelledby="remaining-heading">
+        <h2 id="remaining-heading">残りの項目</h2>
+        <div class="remaining" id="remaining"></div>
+      </section>
+
+      <footer>
+        <p>
+          実務で最低限必要なことは <a href="./practical-guide.md">practical-guide.md</a> にまとめています。
+        </p>
+        <p>
+          このページの進捗は、コミット時に <code>.githooks/update-matome.ps1</code> が学習フォルダーから自動で更新します。
+          今後の学習予定は <code>まとめ/roadmap.json</code> を編集すると変更できます。
+        </p>
+      </footer>
+    </div>
+
+    <!-- 下の JSON は自動生成です。直接編集せず、roadmap.json か各章の main.js を変更してください。 -->
+    <script id="roadmap-data" type="application/json">{"title":"JavaScript 学習ロードマップ","stages":[{"dir":"基礎","title":"基礎","goal":"JavaScript の文法と、言語の仕組みを理解する","chapters":[{"no":1,"title":"基礎構文","status":"done","path":"基礎/1.基礎構文","sections":["変数と定数","データ型","配列","オブジェクト","型変換","関数","算術演算子","代入演算子の省略記法","インクリメント / デクリメント","論理演算子","比較演算子","Null 合体演算子（??）","論理否定演算子（!）","三項演算子（条件演算子）"],"summary":["変数は const を基本にし、再代入が必要なときだけ let を使う","typeof で型を確認できる。ただし配列と null は \"object\" になる","比較は === / !== を使う。オブジェクトは参照で比較される","?? は null / undefined のときだけ、|| は falsy のときに右側を返す","三項演算子で、条件に応じた値を1行で選べる"],"topics":[],"note":"written"},{"no":2,"title":"条件分岐、繰り返し、例外処理","status":"done","path":"基礎/2.条件分岐、繰り返し、例外処理","sections":["if 文","truthy と falsy","for / while / do...while","forEach / for...of / for...in","break と continue","例外処理（throw / try...catch...finally）","switch 文"],"summary":["条件式では truthy / falsy が使われる。falsy な値は8つだけ覚えておく","for は回数が決まった繰り返し、while は条件で続ける繰り返し","配列の値は for...of / forEach、オブジェクトのキーは for...in","continue は1回分スキップ、break はループを終了","try...catch で例外を捕まえ、finally は必ず実行される","switch では case ごとに break を忘れない"],"topics":[],"note":"written"},{"no":3,"title":"関数について","status":"done","path":"基礎/3.関数について","sections":["関数とは","関数宣言","関数式","関数宣言と関数式の違い（巻き上げ）","アロー関数","引数と戻り値","メソッドと this","コールバック関数"],"summary":["関数宣言: 独立した処理に名前を付けて定義するとき。定義前から呼び出せる","関数式 / アロー関数: 変数に代入するときや、コールバックとして渡すとき","メソッド: オブジェクトに関係する処理で this を使うとき（アロー関数は使わない）","デフォルト引数は undefined のとき、レスト引数は残りを配列で受け取る"],"topics":[],"note":"written"},{"no":4,"title":"JSの内部","status":"done","path":"基礎/4.JSの内部","sections":["グローバルオブジェクト","スコープ","var と let の違い（スコープ）","巻き上げ（ホイスティング）と TDZ","Strict モード","プリミティブ値とオブジェクト（値と参照）","const と Object.freeze"],"summary":["let / const はブロックスコープ、var は関数スコープ","let / const は初期化前に参照できない（TDZ）。var は undefined になる","\u0027use strict\u0027 で、未宣言の変数への代入などをエラーにできる","プリミティブ値は値がコピーされ、オブジェクトは参照がコピーされる","const は再代入を防ぐだけ。中身を守るには Object.freeze を使う"],"topics":[],"note":"written"},{"no":5,"title":"発展的な関数の使い方","status":"done","path":"基礎/5.発展的な関数の使い方","sections":["レキシカル環境とスコープ","クロージャ","クロージャでプライベート変数を作る","即時実行関数式（IIFE）","再帰関数"],"summary":["関数が参照できる変数は、定義した場所で決まる（レキシカルスコープ）","クロージャで、関数の実行後も外側の変数を保持し続けられる","クロージャを使うと、外から直接変更できないプライベート変数を作れる","IIFE は定義と同時に実行する関数。スコープを分けるために使われてきた","再帰関数には、必ず止める条件（基底条件）を書く"],"topics":[],"note":"written"},{"no":6,"title":"オブジェクトの高度な機能","status":"done","path":"基礎/6.オブジェクトの高度な機能","sections":["オブジェクトとプロパティ","プロパティ名とアクセス方法","プロパティの一覧を取得する","プロパティの追加・更新・削除","スプレッド構文とコピー","Object.assign によるコピーと結合","オブジェクトの分割代入","関数の引数で分割代入","in 演算子と Object.hasOwn","Optional Chaining（?.）と Null 合体演算子（??）","this とメソッド呼び出し","アロー関数と this","call と apply","bind","getter と setter","Property Descriptor"],"summary":["プロパティの読み書きは、ドット記法とブラケット記法を使い分ける","一覧取得は Object.keys / values / entries。自身のキーかは Object.hasOwn で確認","スプレッド構文と Object.assign は浅いコピー、structuredClone は深いコピー","?. で null / undefined のときにエラーを防ぎ、?? で代わりの値を指定する","通常の関数の this は呼び出し方で決まり、アロー関数は外側の this を使う","call / apply は this を指定してすぐ実行、bind は this を固定した関数を返す","getter / setter はプロパティのように使える関数、descriptor はプロパティの設定"],"topics":[],"note":"written"},{"no":7,"title":"Prototypeとクラス","status":"current","path":"基礎/7.Prototypeとクラス","sections":["プロトタイプチェーン","プロトタイプを確認・変更する方法"],"summary":["すべてのオブジェクトはプロトタイプ（別のオブジェクトか null）を持つ","自身にないプロパティは、プロトタイプチェーンをたどって探される","Object.create(proto) で、proto をプロトタイプに持つオブジェクトを作れる","プロトタイプの確認は Object.getPrototypeOf、変更は Object.setPrototypeOf を使う"],"topics":[],"note":"written"},{"no":8,"title":"配列の操作とコレクション","status":"todo","path":"","sections":[],"summary":[],"topics":["map / filter / reduce","find / some / every","sort と破壊的メソッド","Map と Set"],"note":"none"},{"no":9,"title":"非同期処理","status":"todo","path":"","sections":[],"summary":[],"topics":["イベントループとコールバック","Promise","async / await","非同期のエラー処理"],"note":"none"},{"no":10,"title":"モジュール","status":"todo","path":"","sections":[],"summary":[],"topics":["import / export","type=\"module\" のスクリプト","ファイル分割の考え方"],"note":"none"}]},{"dir":"ブラウザー","title":"ブラウザー","goal":"Web ページを JavaScript で動かす","chapters":[{"no":1,"title":"DOM操作","status":"todo","path":"","sections":[],"summary":[],"topics":["要素の取得","要素の作成・追加・削除","クラスとスタイルの変更"],"note":"none"},{"no":2,"title":"イベント処理","status":"todo","path":"","sections":[],"summary":[],"topics":["addEventListener","イベントオブジェクト","イベントの伝播と委譲"],"note":"none"},{"no":3,"title":"フォームと入力チェック","status":"todo","path":"","sections":[],"summary":[],"topics":["入力値の取得","バリデーション","送信の制御"],"note":"none"},{"no":4,"title":"fetch と Web API","status":"todo","path":"","sections":[],"summary":[],"topics":["fetch で API を呼ぶ","JSON の扱い","エラーとローディング表示"],"note":"none"},{"no":5,"title":"Web Storage","status":"todo","path":"","sections":[],"summary":[],"topics":["localStorage / sessionStorage","JSON での保存","保存してよいデータ"],"note":"none"}]},{"dir":"実務","title":"実務の準備","goal":"チーム開発で使う道具と書き方に慣れる","chapters":[{"no":1,"title":"Node.js と npm","status":"todo","path":"","sections":[],"summary":[],"topics":["Node.js でスクリプトを実行","package.json","パッケージの追加と管理"],"note":"none"},{"no":2,"title":"コード品質","status":"todo","path":"","sections":[],"summary":[],"topics":["ESLint","Prettier","命名とコメントの書き方"],"note":"none"},{"no":3,"title":"テスト","status":"todo","path":"","sections":[],"summary":[],"topics":["テストを書く理由","Vitest / Jest の基本","テストしやすい関数"],"note":"none"},{"no":4,"title":"TypeScript 入門","status":"todo","path":"","sections":[],"summary":[],"topics":["型注釈","型推論","interface と type"],"note":"none"},{"no":5,"title":"フレームワーク入門","status":"todo","path":"","sections":[],"summary":[],"topics":["コンポーネントの考え方","状態管理","React などの基本"],"note":"none"}]}]}</script>
+
+    <script>
+      'use strict';
+
+      const data = JSON.parse(document.getElementById('roadmap-data').textContent);
+      const stages = data.stages ?? [];
+
+      const STATUS_LABEL = {
+        done: '完了',
+        current: '学習中',
+        todo: '未着手',
+      };
+
+      // 要素を作るヘルパー。文字列は textContent で入れるため、HTML として解釈されない。
+      function el(tag, options = {}, children = []) {
+        const element = document.createElement(tag);
+        if (options.className) {
+          element.className = options.className;
+        }
+        if (options.text !== undefined) {
+          element.textContent = options.text;
+        }
+        if (options.href) {
+          element.href = options.href;
+        }
+        if (options.id) {
+          element.id = options.id;
+        }
+        for (const child of children) {
+          if (child) {
+            element.append(child);
+          }
+        }
+        return element;
+      }
+
+      function chapterName(chapter) {
+        return `第${chapter.no}章 ${chapter.title}`;
+      }
+
+      function chapterLinks(chapter) {
+        if (!chapter.path) {
+          return null;
+        }
+        return el('div', { className: 'links' }, [
+          el('a', { href: `../${chapter.path}/index.html`, text: '教材を開く（index.html）' }),
+          el('a', { href: `../${chapter.path}/main.js`, text: 'main.js' }),
+        ]);
+      }
+
+      function list(items) {
+        return el('ul', {}, items.map((item) => el('li', { text: item })));
+      }
+
+      // 全章を1列に並べて、段階の情報も付けておく
+      const allChapters = stages.flatMap((stage) =>
+        stage.chapters.map((chapter) => ({ ...chapter, stage })),
+      );
+      const counts = {
+        done: allChapters.filter((chapter) => chapter.status === 'done').length,
+        current: allChapters.filter((chapter) => chapter.status === 'current').length,
+        todo: allChapters.filter((chapter) => chapter.status === 'todo').length,
+      };
+      const total = allChapters.length;
+      const current = allChapters.find((chapter) => chapter.status === 'current');
+      const currentIndex = allChapters.indexOf(current);
+      const next = allChapters.slice(currentIndex + 1).find((chapter) => chapter.status === 'todo');
+
+      /* -------------------------------------------------------------
+        1. 進捗のサマリー
+      -------------------------------------------------------------- */
+      function renderSummary() {
+        const percent = total === 0 ? 0 : Math.round((counts.done / total) * 100);
+        const stats = [
+          ['完了', counts.done, '章'],
+          ['学習中', counts.current, '章'],
+          ['残り（未着手）', counts.todo, '章'],
+          ['進捗', percent, '%'],
+        ];
+        document.getElementById('stats').append(
+          ...stats.map(([label, value, unit]) =>
+            el('div', { className: 'card stat' }, [
+              el('div', { className: 'stat-label', text: label }),
+              el('div', { className: 'stat-value', text: String(value) }, [el('small', { text: ` ${unit}` })]),
+            ]),
+          ),
+        );
+
+        const bar = document.getElementById('progress-bar');
+        bar.setAttribute('aria-label', `全${total}章のうち${counts.done}章が完了`);
+        for (const [key, className] of [
+          ['done', 'progress-done'],
+          ['current', 'progress-current'],
+        ]) {
+          const segment = el('div', { className });
+          segment.style.width = `${total === 0 ? 0 : (counts[key] / total) * 100}%`;
+          bar.append(segment);
+        }
+
+        const caption = document.getElementById('progress-caption');
+        caption.append(
+          el('span', { text: `全 ${total} 章のうち ${counts.done} 章が完了` }),
+          el('span', { text: `学習中を含めて残り ${counts.todo + counts.current} 章` }),
+        );
+      }
+
+      /* -------------------------------------------------------------
+        2. 現在地
+      -------------------------------------------------------------- */
+      function renderCurrent() {
+        const container = document.getElementById('current');
+        if (!current) {
+          container.append(el('p', { className: 'empty', text: 'まだ学習中の章はありません。' }));
+          return;
+        }
+
+        const body = [
+          el('span', { className: 'current-label', text: '📍 現在地' }),
+          el('h3', { text: chapterName(current) }),
+          el('p', {
+            className: 'current-meta',
+            text: `段階: ${current.stage.title}　/　ここまでに ${current.sections.length} 節を学習`,
+          }),
+        ];
+        if (current.sections.length > 0) {
+          body.push(el('h4', { text: 'この章で学習済みの節' }), list(current.sections));
+        }
+        body.push(chapterLinks(current));
+        body.push(
+          el('div', { className: 'next' }, [
+            el('strong', { text: '次の章: ' }),
+            document.createTextNode(next ? `${chapterName(next)}（${next.stage.title}）` : 'ロードマップの最後です'),
+          ]),
+        );
+        container.append(el('div', { className: 'card current' }, body));
+      }
+
+      /* -------------------------------------------------------------
+        3. 全体像（段階ごとのタイムライン）
+      -------------------------------------------------------------- */
+      function renderChapter(chapter) {
+        const markerText = { done: '✓', current: '●', todo: '' }[chapter.status];
+        const body = [];
+
+        if (chapter.status === 'todo') {
+          body.push(
+            chapter.topics.length > 0
+              ? el('div', {}, [el('h4', { text: '学ぶ予定の内容' }), list(chapter.topics)])
+              : el('p', { className: 'empty', text: '内容は未定です。' }),
+          );
+        } else {
+          if (chapter.sections.length > 0) {
+            body.push(el('h4', { text: '学習した節' }), list(chapter.sections));
+          }
+          if (chapter.summary.length > 0) {
+            body.push(el('h4', { text: 'まとめ' }), list(chapter.summary));
+          }
+          body.push(
+            el('h4', {
+              text: `実務メモ: ${chapter.note === 'written' ? '作成済み' : '未作成'}`,
+            }),
+          );
+          body.push(chapterLinks(chapter));
+        }
+
+        const details = el('details', {}, [
+          el('summary', {}, [
+            el('span', { className: 'chapter-title', text: chapterName(chapter) }),
+            el('span', {
+              className: `badge badge-${chapter.status}`,
+              text: STATUS_LABEL[chapter.status],
+            }),
+          ]),
+          el('div', { className: 'chapter-body' }, body),
+        ]);
+        details.open = chapter.status === 'current';
+
+        return el('li', { className: `chapter is-${chapter.status}` }, [
+          el('span', { className: 'marker', text: markerText }),
+          details,
+        ]);
+      }
+
+      function renderStages() {
+        const strip = document.getElementById('stage-strip');
+        const container = document.getElementById('stages');
+
+        stages.forEach((stage, index) => {
+          const id = `stage-${index + 1}`;
+          const done = stage.chapters.filter((chapter) => chapter.status === 'done').length;
+          const hasCurrent = stage.chapters.some((chapter) => chapter.status === 'current');
+          const stageTotal = stage.chapters.length;
+
+          const pill = el('a', { className: 'card stage-pill', href: `#${id}` }, [
+            el('div', { className: 'stage-pill-title', text: `${index + 1}. ${stage.title}` }),
+            el('div', {
+              className: 'stage-pill-count',
+              text: `${done} / ${stageTotal} 章 完了${hasCurrent ? '・学習中' : ''}`,
+            }),
+          ]);
+          if (hasCurrent) {
+            pill.classList.add('is-active');
+          }
+          const progress = el('div', { className: 'progress' });
+          const segment = el('div', { className: 'progress-done' });
+          segment.style.width = `${stageTotal === 0 ? 0 : (done / stageTotal) * 100}%`;
+          progress.append(segment);
+          pill.append(progress);
+          strip.append(pill);
+
+          container.append(
+            el('div', { className: 'stage', id }, [
+              el('div', { className: 'stage-header' }, [
+                el('h3', { text: `${index + 1}. ${stage.title}` }),
+                el('span', { className: 'stage-pill-count', text: `${done} / ${stageTotal} 章 完了` }),
+              ]),
+              stage.goal ? el('p', { className: 'stage-goal', text: `目標: ${stage.goal}` }) : null,
+              el('ol', { className: 'timeline' }, stage.chapters.map(renderChapter)),
+            ]),
+          );
+        });
+      }
+
+      /* -------------------------------------------------------------
+        4. 残りの項目
+      -------------------------------------------------------------- */
+      function renderRemaining() {
+        const container = document.getElementById('remaining');
+        const groups = stages
+          .map((stage) => ({
+            stage,
+            chapters: stage.chapters.filter((chapter) => chapter.status !== 'done'),
+          }))
+          .filter((group) => group.chapters.length > 0);
+
+        if (groups.length === 0) {
+          container.append(el('p', { className: 'empty', text: 'すべての章が完了しました。' }));
+          return;
+        }
+
+        for (const group of groups) {
+          container.append(
+            el('div', { className: 'card' }, [
+              el('h3', { text: group.stage.title }),
+              el(
+                'ul',
+                {},
+                group.chapters.map((chapter) =>
+                  el('li', {
+                    text: `${chapterName(chapter)}${chapter.status === 'current' ? '（学習中）' : ''}`,
+                  }),
+                ),
+              ),
+            ]),
+          );
+        }
+      }
+
+      if (data.title) {
+        document.getElementById('title').textContent = data.title;
+      }
+      renderSummary();
+      renderCurrent();
+      renderStages();
+      renderRemaining();
+    </script>
+  </body>
+</html>

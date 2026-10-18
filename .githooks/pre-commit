@@ -1,0 +1,13 @@
+#!/bin/sh
+# コミットの直前に まとめ/ のロードマップと実務ガイドを自動更新し、コミットに含めます。
+# 有効にするには、リポジトリで一度だけ次を実行します。
+#   git config core.hooksPath .githooks
+
+root=$(git rev-parse --show-toplevel)
+
+if ! powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/.githooks/update-matome.ps1"; then
+  echo "[matome] まとめ/ の自動更新に失敗しました。コミットはそのまま続けます。" >&2
+  exit 0
+fi
+
+git add "$root/まとめ/roadmap.html" "$root/まとめ/practical-guide.md"
