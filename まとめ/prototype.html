@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>プロトタイプ早わかり</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --surface: #ffffff;
+        --surface-muted: #f0f2f5;
+        --text: #1d2330;
+        --text-muted: #5d6677;
+        --border: #dde1e8;
+        --accent: #2f6fdb;
+        --accent-soft: #e6eefc;
+        --done: #1f8a5b;
+        --done-soft: #e3f4ec;
+        --warn: #b4521e;
+        --warn-soft: #fbece3;
+        --code-bg: #1f2430;
+        --code-text: #e6e9ef;
+        --shadow: 0 1px 3px rgba(20, 30, 50, 0.08);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14171d;
+          --surface: #1c2028;
+          --surface-muted: #242a34;
+          --text: #e6e9ef;
+          --text-muted: #a0a8b6;
+          --border: #313846;
+          --accent: #6b9cff;
+          --accent-soft: #22324f;
+          --done: #4cc38a;
+          --done-soft: #1d3a2d;
+          --warn: #f0965f;
+          --warn-soft: #3a2a20;
+          --code-bg: #0f1218;
+          --code-text: #e6e9ef;
+          --shadow: none;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, 'Segoe UI', 'Hiragino Sans', 'Yu Gothic UI', Meiryo, sans-serif;
+        line-height: 1.7;
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      code {
+        padding: 0 4px;
+        border-radius: 4px;
+        background: var(--surface-muted);
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 0.9em;
+      }
+
+      pre {
+        margin: 0;
+        padding: 12px 14px;
+        border-radius: 8px;
+        background: var(--code-bg);
+        color: var(--code-text);
+        overflow-x: auto;
+        font-size: 0.85rem;
+        line-height: 1.6;
+      }
+
+      pre code {
+        padding: 0;
+        background: none;
+        color: inherit;
+      }
+
+      .page {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 24px 16px 64px;
+      }
+
+      .back {
+        display: inline-block;
+        margin-bottom: 12px;
+        font-size: 0.9rem;
+      }
+
+      header h1 {
+        margin: 0 0 4px;
+        font-size: 1.75rem;
+      }
+
+      .lead {
+        margin: 0 0 20px;
+        color: var(--text-muted);
+      }
+
+      h2 {
+        margin: 44px 0 6px;
+        font-size: 1.3rem;
+      }
+
+      h2 .no {
+        display: inline-block;
+        min-width: 1.8em;
+        margin-right: 6px;
+        padding: 0 6px;
+        border-radius: 6px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 0.9rem;
+        text-align: center;
+        vertical-align: 2px;
+      }
+
+      .sub {
+        margin: 0 0 14px;
+        color: var(--text-muted);
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+
+      /* ひとことで */
+      .hero {
+        border-left: 6px solid var(--accent);
+        font-size: 1.1rem;
+      }
+
+      .hero strong {
+        color: var(--accent);
+      }
+
+      .hero p {
+        margin: 0;
+      }
+
+      .hero p + p {
+        margin-top: 8px;
+        font-size: 0.95rem;
+        color: var(--text-muted);
+      }
+
+      /* 図 */
+      .diagram-wrap {
+        overflow-x: auto;
+      }
+
+      .diagram {
+        display: block;
+        width: 100%;
+        min-width: 560px;
+        height: auto;
+        font-family: Consolas, 'Courier New', monospace;
+      }
+
+      .diagram .box {
+        fill: var(--surface);
+        stroke: var(--border);
+        stroke-width: 1.5;
+      }
+
+      .diagram .box-fn {
+        fill: var(--accent-soft);
+        stroke: var(--accent);
+      }
+
+      .diagram .box-proto {
+        fill: var(--done-soft);
+        stroke: var(--done);
+      }
+
+      .diagram .box-null {
+        fill: var(--surface-muted);
+        stroke: var(--border);
+      }
+
+      .diagram .title {
+        fill: var(--text);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .diagram .prop {
+        fill: var(--text-muted);
+        font-size: 13px;
+      }
+
+      .diagram .prop-key {
+        fill: var(--done);
+        font-weight: 700;
+      }
+
+      .diagram .line-chain {
+        stroke: var(--warn);
+        stroke-width: 2.5;
+        fill: none;
+      }
+
+      .diagram .line-prop {
+        stroke: var(--accent);
+        stroke-width: 2.5;
+        fill: none;
+      }
+
+      .diagram .line-dashed {
+        stroke-dasharray: 6 4;
+        stroke-width: 1.8;
+      }
+
+      .diagram .label-chain {
+        fill: var(--warn);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .diagram .label-prop {
+        fill: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .diagram .arrow-chain {
+        fill: var(--warn);
+      }
+
+      .diagram .arrow-prop {
+        fill: var(--accent);
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 20px;
+        margin-top: 12px;
+        font-size: 0.9rem;
+      }
+
+      .legend span::before {
+        content: '';
+        display: inline-block;
+        width: 22px;
+        height: 4px;
+        margin-right: 6px;
+        border-radius: 2px;
+        vertical-align: middle;
+      }
+
+      .legend .lg-chain::before {
+        background: var(--warn);
+      }
+
+      .legend .lg-prop::before {
+        background: var(--accent);
+      }
+
+      .legend .lg-proto::before {
+        height: 12px;
+        width: 16px;
+        background: var(--done-soft);
+        border: 1.5px solid var(--done);
+      }
+
+      /* 探す順番 */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 10px;
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+      }
+
+      .steps li {
+        position: relative;
+        padding: 12px 14px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        counter-increment: step;
+      }
+
+      .steps li::before {
+        content: counter(step);
+        display: inline-grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        margin-right: 6px;
+        border-radius: 50%;
+        background: var(--surface-muted);
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .steps .where {
+        font-weight: 700;
+      }
+
+      .steps .result {
+        display: block;
+        margin-top: 4px;
+        font-size: 0.9rem;
+      }
+
+      .steps .miss .result {
+        color: var(--text-muted);
+      }
+
+      .steps .hit {
+        border-color: var(--done);
+        background: var(--done-soft);
+      }
+
+      .steps .hit .result {
+        color: var(--done);
+        font-weight: 700;
+      }
+
+      .steps .end {
+        border-style: dashed;
+      }
+
+      /* 表 */
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+      }
+
+      table {
+        width: 100%;
+        min-width: 640px;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        background: var(--surface-muted);
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      td:first-child {
+        white-space: nowrap;
+      }
+
+      .group-row td {
+        padding: 6px 12px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .tag {
+        display: inline-block;
+        padding: 0 8px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .tag-use {
+        background: var(--done-soft);
+        color: var(--done);
+      }
+
+      .tag-old {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+
+      .tag-know {
+        background: var(--surface-muted);
+        color: var(--text-muted);
+      }
+
+      /* 2列で比べる */
+      .compare {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 12px;
+      }
+
+      .compare h3 {
+        margin: 0 0 4px;
+        font-size: 1rem;
+      }
+
+      .compare .card p {
+        margin: 0 0 10px;
+        font-size: 0.92rem;
+        color: var(--text-muted);
+      }
+
+      .compare .card.good {
+        border-color: var(--done);
+      }
+
+      .compare .card.bad {
+        border-color: var(--warn);
+      }
+
+      .verdict {
+        display: block;
+        margin-top: 10px;
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .good .verdict {
+        color: var(--done);
+      }
+
+      .bad .verdict {
+        color: var(--warn);
+      }
+
+      /* 注意 */
+      .pitfalls {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .pitfalls li {
+        padding: 12px 16px;
+        border-left: 4px solid var(--warn);
+        border-radius: 8px;
+        background: var(--warn-soft);
+      }
+
+      .pitfalls b {
+        display: block;
+        color: var(--warn);
+      }
+
+      /* 覚えること */
+      .remember {
+        margin: 0;
+        padding-left: 1.4em;
+        font-size: 1.05rem;
+      }
+
+      .remember li + li {
+        margin-top: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <a class="back" href="index.html">← まとめに戻る</a>
+      <header>
+        <h1>プロトタイプ早わかり</h1>
+        <p class="lead">第7章「Prototypeとクラス」で出てくる、似た名前と仕組みを1ページで整理しました。</p>
+      </header>
+
+      <!-- =============================================================
+        ひとことで
+      ============================================================== -->
+      <div class="card hero">
+        <p>プロトタイプとは、オブジェクトが<strong>自分が持っていないプロパティを借りに行く先</strong>のオブジェクトです。</p>
+        <p>わからないことは親に聞き、親もわからなければ祖父母に聞く。この「たどっていくつながり」をプロトタイプチェーンと呼びます。</p>
+      </div>
+
+      <!-- =============================================================
+        1. 全体図
+      ============================================================== -->
+      <h2><span class="no">1</span>全体図</h2>
+      <p class="sub">第7章の <code>UserConstructor2</code> の例を図にしたものです。</p>
+      <div class="card">
+        <div class="diagram-wrap">
+          <svg
+            class="diagram"
+            viewBox="0 0 700 450"
+            role="img"
+            aria-label="goodUser1 と goodUser2 の [[Prototype]] は UserConstructor2.prototype を指し、その [[Prototype]] は Object.prototype、さらにその先は null。UserConstructor2 関数の prototype プロパティは UserConstructor2.prototype を指し、constructor で関数に戻る。"
+          >
+            <defs>
+              <marker id="arrow-chain" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path class="arrow-chain" d="M0,0 L10,5 L0,10 z" />
+              </marker>
+              <marker id="arrow-prop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path class="arrow-prop" d="M0,0 L10,5 L0,10 z" />
+              </marker>
+            </defs>
+
+            <!-- Object.prototype -->
+            <rect class="box box-proto" x="280" y="20" width="240" height="80" rx="10" />
+            <text class="title" x="296" y="46">Object.prototype</text>
+            <text class="prop" x="296" y="68">toString: ƒ</text>
+            <text class="prop" x="296" y="87">hasOwnProperty: ƒ …</text>
+
+            <!-- null -->
+            <rect class="box box-null" x="600" y="42" width="80" height="36" rx="18" />
+            <text class="title" x="640" y="65" text-anchor="middle">null</text>
+            <line class="line-chain" x1="520" y1="60" x2="596" y2="60" marker-end="url(#arrow-chain)" />
+            <text class="label-chain" x="558" y="50" text-anchor="middle">[[Prototype]]</text>
+
+            <!-- UserConstructor2.prototype -->
+            <rect class="box box-proto" x="280" y="180" width="240" height="96" rx="10" />
+            <text class="title" x="296" y="206">UserConstructor2.prototype</text>
+            <text class="prop" x="296" y="232"><tspan class="prop-key">greeting</tspan>: ƒ  ← 共通のメソッド</text>
+            <text class="prop" x="296" y="256">constructor: ƒ</text>
+            <line class="line-chain" x1="400" y1="180" x2="400" y2="104" marker-end="url(#arrow-chain)" />
+            <text class="label-chain" x="410" y="146">[[Prototype]]</text>
+
+            <!-- UserConstructor2 関数 -->
+            <rect class="box box-fn" x="20" y="193" width="180" height="70" rx="10" />
+            <text class="title" x="36" y="220">UserConstructor2</text>
+            <text class="prop" x="36" y="244">（コンストラクター関数）</text>
+            <line class="line-prop" x1="200" y1="212" x2="276" y2="212" marker-end="url(#arrow-prop)" />
+            <text class="label-prop" x="238" y="204" text-anchor="middle">prototype</text>
+            <line class="line-prop line-dashed" x1="280" y1="248" x2="204" y2="248" marker-end="url(#arrow-prop)" />
+            <text class="label-prop" x="242" y="268" text-anchor="middle">constructor</text>
+
+            <!-- インスタンス -->
+            <rect class="box" x="180" y="350" width="180" height="80" rx="10" />
+            <text class="title" x="196" y="376">goodUser1</text>
+            <text class="prop" x="196" y="398">name: 'Taro'</text>
+            <text class="prop" x="196" y="417">age: 30</text>
+
+            <rect class="box" x="440" y="350" width="180" height="80" rx="10" />
+            <text class="title" x="456" y="376">goodUser2</text>
+            <text class="prop" x="456" y="398">name: 'Hanako'</text>
+            <text class="prop" x="456" y="417">age: 18</text>
+
+            <line class="line-chain" x1="270" y1="350" x2="356" y2="280" marker-end="url(#arrow-chain)" />
+            <text class="label-chain" x="296" y="322" text-anchor="end">[[Prototype]]</text>
+            <line class="line-chain" x1="530" y1="350" x2="444" y2="280" marker-end="url(#arrow-chain)" />
+            <text class="label-chain" x="504" y="322">[[Prototype]]</text>
+          </svg>
+        </div>
+        <div class="legend">
+          <span class="lg-chain"><b>[[Prototype]]</b>：借りに行く先（すべてのオブジェクトが持つ）</span>
+          <span class="lg-prop"><b>prototype</b>：関数が持つプロパティ（new で渡す借り先の置き場所）</span>
+          <span class="lg-proto">プロトタイプとして使われているオブジェクト</span>
+        </div>
+      </div>
+
+      <!-- =============================================================
+        2. プロパティを探す順番
+      ============================================================== -->
+      <h2><span class="no">2</span><code>goodUser1.greeting()</code> を呼んだとき</h2>
+      <p class="sub">まず自分自身を探し、なければ [[Prototype]] の矢印を上にたどります。</p>
+      <ol class="steps">
+        <li class="miss">
+          <span class="where">goodUser1 自身</span>
+          <span class="result">✕ greeting はない</span>
+        </li>
+        <li class="hit">
+          <span class="where">UserConstructor2.prototype</span>
+          <span class="result">✓ 見つかった！ここで終了</span>
+        </li>
+        <li class="miss">
+          <span class="where">Object.prototype</span>
+          <span class="result">（見つからなければ、ここも探す）</span>
+        </li>
+        <li class="miss end">
+          <span class="where">null</span>
+          <span class="result">最後まで見つからなければ undefined</span>
+        </li>
+      </ol>
+
+      <!-- =============================================================
+        3. 似た名前の整理
+      ============================================================== -->
+      <h2><span class="no">3</span>似た名前の整理</h2>
+      <p class="sub">
+        <span class="tag tag-use">使う</span> 実際のコードで使う
+        <span class="tag tag-know">知っておく</span> 仕組みとして理解する
+        <span class="tag tag-old">古い</span> 読めれば十分
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>名前</th>
+              <th>ひとことで</th>
+              <th>誰が持つ・どこにある</th>
+              <th>扱い</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row">
+              <td colspan="4">「プロトタイプ」そのものに関する名前</td>
+            </tr>
+            <tr>
+              <td><code>[[Prototype]]</code></td>
+              <td>借りに行く先。仕様上の隠れたプロパティで、コードに直接は書けない</td>
+              <td>すべてのオブジェクト</td>
+              <td><span class="tag tag-know">知っておく</span></td>
+            </tr>
+            <tr>
+              <td><code>関数.prototype</code></td>
+              <td>new で作るインスタンスに渡す「借り先」の置き場所。共通のメソッドをここに入れる</td>
+              <td>function で作った関数とクラス（アロー関数・メソッド記法の関数は持たない）</td>
+              <td><span class="tag tag-know">知っておく</span></td>
+            </tr>
+            <tr>
+              <td><code>Object.prototype</code></td>
+              <td>チェーンのほぼ最後にいるオブジェクト。<code>toString</code> などはここから借りている</td>
+              <td>Object 関数の prototype</td>
+              <td><span class="tag tag-know">知っておく</span></td>
+            </tr>
+            <tr>
+              <td><code>constructor</code></td>
+              <td>prototype から元の関数に戻るためのプロパティ</td>
+              <td><code>関数.prototype</code> の中</td>
+              <td><span class="tag tag-know">知っておく</span></td>
+            </tr>
+            <tr class="group-row">
+              <td colspan="4">プロトタイプを確認・変更する方法</td>
+            </tr>
+            <tr>
+              <td><code>Object.getPrototypeOf(obj)</code></td>
+              <td>obj の [[Prototype]] を取得する</td>
+              <td>Object のメソッド</td>
+              <td><span class="tag tag-use">使う</span></td>
+            </tr>
+            <tr>
+              <td><code>Object.setPrototypeOf(obj, p)</code></td>
+              <td>obj の [[Prototype]] を p に変更する。動作が遅くなることがあるので、なるべく使わない</td>
+              <td>Object のメソッド</td>
+              <td><span class="tag tag-know">知っておく</span></td>
+            </tr>
+            <tr>
+              <td><code>obj.__proto__</code></td>
+              <td>[[Prototype]] の取得・変更ができる古い書き方</td>
+              <td>Object.prototype にある getter / setter</td>
+              <td><span class="tag tag-old">古い</span></td>
+            </tr>
+            <tr class="group-row">
+              <td colspan="4">プロトタイプを指定してオブジェクトを作る方法</td>
+            </tr>
+            <tr>
+              <td><code>Object.create(p)</code></td>
+              <td>p を [[Prototype]] に持つ新しいオブジェクトを作る</td>
+              <td>Object のメソッド</td>
+              <td><span class="tag tag-use">使う</span></td>
+            </tr>
+            <tr>
+              <td><code>new 関数()</code></td>
+              <td>インスタンスを作り、その [[Prototype]] に <code>関数.prototype</code> をセットする</td>
+              <td>演算子</td>
+              <td><span class="tag tag-use">使う</span></td>
+            </tr>
+            <tr>
+              <td><code>class</code></td>
+              <td>コンストラクター関数と prototype へのメソッド追加を、まとめて書ける構文</td>
+              <td>構文</td>
+              <td><span class="tag tag-use">使う</span></td>
+            </tr>
+            <tr class="group-row">
+              <td colspan="4">プロパティの場所を調べる方法</td>
+            </tr>
+            <tr>
+              <td><code>Object.hasOwn(obj, key)</code></td>
+              <td>obj「自身」が key を持っていれば true。借りているだけなら false</td>
+              <td>Object のメソッド</td>
+              <td><span class="tag tag-use">使う</span></td>
+            </tr>
+            <tr>
+              <td><code>obj.hasOwnProperty(key)</code></td>
+              <td>Object.hasOwn と同じ結果。Object.prototype から借りているので、<code>Object.create(null)</code> のオブジェクトでは使えない</td>
+              <td>Object.prototype のメソッド</td>
+              <td><span class="tag tag-old">古い</span></td>
+            </tr>
+            <tr>
+              <td><code>key in obj</code></td>
+              <td>チェーンのどこかに key があれば true（借りているものも含めて「使えるか」）</td>
+              <td>演算子</td>
+              <td><span class="tag tag-use">使う</span></td>
+            </tr>
+            <tr>
+              <td><code>obj instanceof 関数</code></td>
+              <td>obj のチェーンの中に <code>関数.prototype</code> があれば true（どの設計図から作られたか）</td>
+              <td>演算子</td>
+              <td><span class="tag tag-use">使う</span></td>
+            </tr>
+            <tr>
+              <td><code>for...in</code></td>
+              <td>借り先の enumerable なプロパティまでループする。自身だけなら <code>Object.keys</code> を使う</td>
+              <td>構文</td>
+              <td><span class="tag tag-know">知っておく</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- =============================================================
+        4. this と prototype の使い分け
+      ============================================================== -->
+      <h2><span class="no">4</span>何をどこに置くか</h2>
+      <p class="sub">インスタンスごとに違う値は this に、全員で共通のメソッドは prototype に置きます。</p>
+      <div class="compare">
+        <div class="card bad">
+          <h3>this にメソッドを入れる</h3>
+          <p>インスタンスを作るたびに、同じ関数が新しく作られます。</p>
+          <pre><code>function User(name) {
+  this.name = name;
+  this.greeting = function () { … };
+}
+
+u1.greeting === u2.greeting; // false</code></pre>
+          <span class="verdict">✕ 1000人作ると関数も1000個</span>
+        </div>
+        <div class="card good">
+          <h3>prototype にメソッドを入れる</h3>
+          <p>関数は1つだけで、全インスタンスがそれを借りて使います。</p>
+          <pre><code>function User(name) {
+  this.name = name;
+}
+User.prototype.greeting = function () { … };
+
+u1.greeting === u2.greeting; // true</code></pre>
+          <span class="verdict">✓ 何人作っても関数は1つ</span>
+        </div>
+      </div>
+
+      <!-- =============================================================
+        5. class で書くと
+      ============================================================== -->
+      <h2><span class="no">5</span>class で書くと</h2>
+      <p class="sub">中身は同じ仕組みです。実務では右の class の書き方を使います。</p>
+      <div class="compare">
+        <div class="card">
+          <h3>コンストラクター関数 + prototype</h3>
+          <pre><code>function User(name) {
+  this.name = name;
+}
+
+User.prototype.greeting = function () {
+  return `Hi, ${this.name}`;
+};
+
+const u = new User('Taro');</code></pre>
+        </div>
+        <div class="card good">
+          <h3>class</h3>
+          <pre><code>class User {
+  constructor(name) {
+    this.name = name;   // ← this に入る
+  }
+
+  greeting() {          // ← 自動で prototype に入る
+    return `Hi, ${this.name}`;
+  }
+}
+
+const u = new User('Taro');</code></pre>
+        </div>
+      </div>
+
+      <!-- =============================================================
+        6. つまずきやすいところ
+      ============================================================== -->
+      <h2><span class="no">6</span>つまずきやすいところ</h2>
+      <ul class="pitfalls">
+        <li>
+          <b>prototype と [[Prototype]] は別物</b>
+          <code>関数.prototype</code> は「new で渡す借り先の置き場所」、<code>[[Prototype]]</code> は「自分が借りに行く先」。new すると、インスタンスの [[Prototype]] に 関数.prototype がセットされます。
+        </li>
+        <li>
+          <b>prototype はメソッドではない</b>
+          中身はオブジェクトです。そこにメソッドを入れて使います。
+        </li>
+        <li>
+          <b>アロー関数には prototype がない</b>
+          アロー関数とメソッド記法（<code>greeting() {}</code>）の関数は prototype を持たず、new もできません。
+        </li>
+        <li>
+          <b>new を付け忘れるとエラー</b>
+          'use strict' では this が undefined になり、<code>this.name = …</code> で TypeError になります。
+          関数の中で <code>new.target</code>（new なしで呼ぶと undefined）を確認すれば、わかりやすいエラーを出せます。class なら自動でエラーになります。
+        </li>
+        <li>
+          <b>for...in は借り先のプロパティも出てくる</b>
+          自身のプロパティだけを扱うなら、<code>Object.keys</code> / <code>values</code> / <code>entries</code> と for...of を使います。
+        </li>
+      </ul>
+
+      <!-- =============================================================
+        7. 覚えること
+      ============================================================== -->
+      <h2><span class="no">7</span>まずはこれだけ覚えれば OK</h2>
+      <div class="card">
+        <ol class="remember">
+          <li>オブジェクトは、自分が持っていないものを<b>借り先（プロトタイプ）</b>から借りて使う</li>
+          <li>共通のメソッドは、借り先に<b>1つだけ</b>置けば全員で使い回せる</li>
+          <li>それを簡単に書けるのが <b>class</b>。実務ではこれを使う</li>
+        </ol>
+      </div>
+    </div>
+  </body>
+</html>

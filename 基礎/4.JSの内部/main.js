@@ -4,11 +4,13 @@
   第4章: JSの内部
   -------------------------------------------------------------
   この章で学ぶこと
-  ・グローバルオブジェクト（globalThis / window）
   ・スコープ（関数スコープ、ブロックスコープ）
-  ・var と let の違い、巻き上げと TDZ
+  ・var と let の違い
+  ・グローバルオブジェクト（globalThis / window）
+  ・巻き上げと TDZ
   ・Strict モード
   ・プリミティブ値とオブジェクト（値と参照）
+  ・const と Object.freeze
 
   実行方法
   ・index.html をブラウザーで開き、開発者ツールのコンソールで結果を確認します。
@@ -16,26 +18,22 @@
 console.log('=== 第4章: JSの内部 ===');
 
 /* -------------------------------------------------------------
-  1. グローバルオブジェクト
+  1. スコープ
 -------------------------------------------------------------- */
-// グローバルオブジェクトは、どこからでも参照できる値をまとめたオブジェクトです。
-// globalThis は、実行環境に関係なくグローバルオブジェクトを参照できます（ES2020）。
-// ブラウザーでは window、Node.js では global がグローバルオブジェクトです。
-console.log('グローバルオブジェクト:', globalThis);
-console.log('ブラウザーでは window と同じ:', globalThis === window); // true
-
-// トップレベルで宣言した let / const は、グローバルに参照できますが、
-// globalThis のプロパティにはなりません。
-let globalVariable = 'グローバルスコープの変数';
-console.log('グローバルスコープから参照:', globalVariable);
-console.log('globalThis のプロパティか:', 'globalVariable' in globalThis); // false
-
-/* -------------------------------------------------------------
-  2. スコープ
--------------------------------------------------------------- */
-// スコープは、変数や関数を参照できる範囲です。
+// スコープは、変数や関数を参照できる範囲（有効範囲）です。
+// {} の中で宣言した変数は、その {} の外からは見えません。
+// ・グローバルスコープ: どの {} にも入っていない場所。どこからでも参照できる
 // ・関数スコープ: 関数の {} の中だけで使える
 // ・ブロックスコープ: if や for などの {} の中だけで使える（let / const）
+
+// --- グローバルスコープ ---
+const globalVariable = 'グローバルスコープの変数';
+
+function showGlobalVariable() {
+  console.log('関数の中からグローバル変数を参照:', globalVariable); // 参照できる
+}
+
+showGlobalVariable();
 
 // --- 関数スコープ ---
 function functionScopeExample() {
@@ -65,19 +63,43 @@ try {
   console.log('ブロックスコープの外:', error.name); // ReferenceError
 }
 
+/*
+  【ポイント】
+  ・内側のスコープからは外側の変数が見えますが、外側から内側の変数は見えません。
+  ・変数はなるべく狭いスコープで宣言すると、意図しない書き換えを防げます。
+*/
+
 /* -------------------------------------------------------------
-  3. var と let の違い（スコープ）
+  2. var と let の違い（スコープ）
 -------------------------------------------------------------- */
-// var はブロックスコープを持たず、関数スコープになります。
+// var は古い変数宣言の方法です。ブロックスコープを持たず、関数スコープになります。
 // そのため if の {} の外からでも参照できてしまいます。
 function varScopeExample() {
   if (true) {
     var functionScopedVariable = 'ブロックの外でも参照できる var';
   }
-  console.log('ブロックの外から var:', functionScopedVariable);
+  console.log('ブロックの外から var:', functionScopedVariable); // 参照できてしまう
 }
 
 varScopeExample();
+
+/* -------------------------------------------------------------
+  3. グローバルオブジェクト
+-------------------------------------------------------------- */
+// グローバルオブジェクトは、どこからでも使える値（console や setTimeout など）をまとめたオブジェクトです。
+// globalThis は、実行環境に関係なくグローバルオブジェクトを参照できます（ES2020）。
+// ブラウザーでは window、Node.js では global がグローバルオブジェクトです。
+console.log('グローバルオブジェクト:', globalThis);
+console.log('ブラウザーでは window と同じ:', globalThis === window); // true
+
+// トップレベルで宣言した let / const は、グローバルに参照できますが、
+// globalThis のプロパティにはなりません。
+console.log('let / const はプロパティになるか:', 'globalVariable' in globalThis); // false
+
+// 一方、トップレベルの var はグローバルオブジェクトのプロパティになります。
+// 同じ名前のプロパティを上書きしてしまう危険があるため、var は使いません。
+var globalVarVariable = 'var で宣言した変数';
+console.log('var はプロパティになるか:', 'globalVarVariable' in globalThis); // true
 
 /* -------------------------------------------------------------
   4. 巻き上げ（ホイスティング）と TDZ
@@ -103,7 +125,7 @@ console.log('let の初期化後:', hoistedLet); // 初期化後の値
 /*
   【ポイント】
   ・var は思わぬところで値が見えたり undefined になったりするため、現在は使いません。
-  ・変数は let / const で宣言します。
+  ・変数は let / const で宣言します。エラーになってくれる方が、間違いに早く気付けます。
 */
 
 /* -------------------------------------------------------------
@@ -127,12 +149,14 @@ try {
 // オブジェクト: 上記以外（オブジェクト、配列、関数など）
 
 // --- プリミティブ値は「値そのもの」がコピーされる ---
+// 紙に書いた数字を書き写すイメージです。写した方を書き換えても、元は変わりません。
 let primitiveValue = 42;
 let anotherPrimitiveValue = primitiveValue;
 anotherPrimitiveValue = 100;
 console.log('コピー元のプリミティブ値:', primitiveValue); // 42（影響を受けない）
 
 // --- オブジェクトは「参照（オブジェクトの場所）」がコピーされる ---
+// 家そのものではなく「住所」を書き写すイメージです。
 // 2つの変数が同じオブジェクトを指すため、片方の変更がもう片方にも見えます。
 const objectValue = { name: 'Alice' };
 const anotherObjectValue = objectValue;
@@ -140,6 +164,7 @@ anotherObjectValue.name = 'Bob';
 console.log('コピー元のオブジェクト:', objectValue.name); // Bob（影響を受ける）
 
 // 変数に別のオブジェクトを再代入しても、元のオブジェクトは変わりません。
+// （住所のメモを別の住所に書き換えるだけで、元の家はそのまま）
 let reassignedObject = objectValue;
 reassignedObject = { name: 'Carol' };
 console.log('元のオブジェクト:', objectValue.name); // Bob
@@ -149,6 +174,7 @@ console.log('再代入した変数:', reassignedObject.name); // Carol
   7. const と Object.freeze
 -------------------------------------------------------------- */
 // const は「変数への再代入」を防ぐだけで、オブジェクトの中身の変更は防ぎません。
+// （住所のメモは書き換えられないが、その家の中は模様替えできる）
 const constObject = { count: 0 };
 constObject.count = 1;
 console.log('const でも中身は変更できる:', constObject.count); // 1
@@ -171,6 +197,7 @@ try {
   8. まとめ
 -------------------------------------------------------------- */
 // ・let / const はブロックスコープ、var は関数スコープ
+// ・トップレベルの var はグローバルオブジェクトのプロパティになる
 // ・let / const は初期化前に参照できない（TDZ）。var は undefined になる
 // ・'use strict' で、未宣言の変数への代入などをエラーにできる
 // ・プリミティブ値は値がコピーされ、オブジェクトは参照がコピーされる

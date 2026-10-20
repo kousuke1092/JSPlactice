@@ -12,8 +12,9 @@ JavaScript の基本文法からオブジェクトや関数の仕組みまでを
 
 ```text
 まとめ/
-├── index.html    … ロードマップ（全体像・現在地・残り）と実務ガイド（ブラウザーで開く）
-└── roadmap.json  … ロードマップの予定（手で編集する）
+├── index.html      … ロードマップ（全体像・現在地・残り）と実務ガイド（ブラウザーで開く）
+├── prototype.html  … プロトタイプ早わかり（第7章の用語と仕組みを図と表で整理）
+└── roadmap.json    … ロードマップの予定（手で編集する）
 .githooks/        … まとめ/ を自動更新する Git フック
 基礎/
 ├── 1.基礎構文/
@@ -26,6 +27,8 @@ JavaScript の基本文法からオブジェクトや関数の仕組みまでを
 ```
 
 各テーマのフォルダーには、ブラウザーで実行する `index.html` と、解説・コード例を記載した `main.js` があります。
+
+`まとめ/index.html` を開くと、学習の進み具合と、各章の内容を実務でどう使うかをまとめた実務ガイドを確認できます。`まとめ/prototype.html` は、第7章の似た名前（`prototype` と `[[Prototype]]`、`Object.hasOwn` と `in` など）を1ページで見比べるための補助資料です。まとめページの「プロトタイプ早わかり」タブからも開けます。
 
 ## まとめ/ の自動更新
 
@@ -55,6 +58,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .githooks/update-matome.ps1
 - **冒頭**: 章のタイトル、「この章で学ぶこと」、実行方法
 - **各節**: 見出し → 説明コメント → コード例 → `console.log('ラベル:', 値); // 期待される結果`
 - **【ポイント】 / 【注意】**: 覚えておきたいことや、間違えやすいことの補足
+- **「第◯章で扱います」**: まだ学んでいない内容が出てきたときの参照先。先に進んでから読み返すと理解しやすくなります
 - **まとめ**: 章の最後に、その章の要点を箇条書きで整理
 
 コメントの期待値とコンソールの出力を見比べながら読むと、動きを確認しやすくなります。
@@ -63,10 +67,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .githooks/update-matome.ps1
 
 | 順番 | テーマ | 学習内容 |
 | --- | --- | --- |
-| 1 | [基礎構文](./基礎/1.基礎構文/) | `let` と `const`、データ型、配列とオブジェクト、型変換と `typeof`、関数の基本、算術・代入・インクリメント演算子、論理・比較演算子（`==` と `===`）、Null 合体演算子、論理否定、三項演算子 |
-| 2 | [条件分岐・繰り返し・例外処理](./基礎/2.条件分岐、繰り返し、例外処理/) | `if` 文と truthy / falsy、`for`・`while`・`do...while`、`forEach`・`for...of`・`for...in`、`break`・`continue`、`throw` と `try...catch...finally`、`switch` 文 |
+| 1 | [基礎構文](./基礎/1.基礎構文/) | `let` と `const`、データ型、配列とオブジェクト、型変換と `typeof`、算術・代入・インクリメント演算子、比較演算子（`==` と `===`）、論理演算子、Null 合体演算子、三項演算子、関数の基本 |
+| 2 | [条件分岐・繰り返し・例外処理](./基礎/2.条件分岐、繰り返し、例外処理/) | `if` 文と truthy / falsy、`switch` 文、`for`・`while`・`do...while`、`forEach`・`for...of`・`for...in`、`break`・`continue`、`throw` と `try...catch...finally` |
 | 3 | [関数について](./基礎/3.関数について/) | 関数宣言と関数式、その違いと巻き上げ、アロー関数、引数と戻り値、デフォルト引数、レスト引数、メソッドと `this`、コールバック関数 |
-| 4 | [JS の内部](./基礎/4.JSの内部/) | `globalThis` とブラウザーのグローバルオブジェクト、関数・ブロックスコープ、`var` と `let`、巻き上げと TDZ、Strict モード、プリミティブ値とオブジェクトの参照、`const` と `Object.freeze` |
+| 4 | [JS の内部](./基礎/4.JSの内部/) | 関数・ブロックスコープ、`var` と `let`、`globalThis` とブラウザーのグローバルオブジェクト、巻き上げと TDZ、Strict モード、プリミティブ値とオブジェクトの参照、`const` と `Object.freeze` |
 | 5 | [発展的な関数の使い方](./基礎/5.発展的な関数の使い方/) | レキシカル環境、クロージャ、クロージャによるプライベート変数、即時実行関数式（IIFE）、再帰関数 |
-| 6 | [オブジェクトの高度な機能](./基礎/6.オブジェクトの高度な機能/) | プロパティ名とアクセス方法、オブジェクトのコピーと結合、分割代入、`in` と `Object.hasOwn`、Optional Chaining、`this` とアロー関数、`call`・`apply`・`bind`、getter / setter、Property Descriptor |
-| 7 | [Prototypeとクラス](./基礎/7.Prototypeとクラス/)（作成中） | プロトタイプチェーン、`Object.create`、`__proto__`・`Object.getPrototypeOf`・`Object.setPrototypeOf` |
+| 6 | [オブジェクトの高度な機能](./基礎/6.オブジェクトの高度な機能/) | プロパティ名とアクセス方法、追加・更新・削除、`in` と `Object.hasOwn`、プロパティの一覧取得、Optional Chaining、分割代入、オブジェクトのコピーと結合、`this` とアロー関数、`call`・`apply`・`bind`、getter / setter、Property Descriptor |
+| 7 | [Prototypeとクラス](./基礎/7.Prototypeとクラス/)（作成中） | プロトタイプチェーン、`__proto__`・`Object.getPrototypeOf`・`Object.setPrototypeOf`・`Object.create`、`hasOwnProperty`・`Object.hasOwn`・`in`、`for...in` と `Object.keys`、ファクトリー関数とコンストラクター関数、`prototype` によるメソッド共有、`new.target` |

@@ -19,7 +19,8 @@ console.log('=== 第3章: 関数について ===');
   1. 関数とは
 -------------------------------------------------------------- */
 // 関数は、処理をひとまとまりにして、必要なときに呼び出せる仕組みです。
-// 関数も値の一種なので、変数に代入したり、別の関数に渡したりできます。
+// 関数名() のように () を付けると呼び出し（実行）になります。
+// 関数も数値や文字列と同じ「値」の一種なので、変数に代入したり、別の関数に渡したりできます。
 function add(number1, number2) {
   return number1 + number2;
 }
@@ -51,7 +52,7 @@ const multiply = function (number1, number2) {
 console.log('関数式:', multiply(2, 3)); // 6
 
 // 関数式に名前を付けることもできます（名前付き関数式）。
-// その名前は関数の中からだけ使え、自分自身を呼び出すとき（再帰）などに使います。
+// その名前は関数の中からだけ使え、自分自身を呼び出すとき（再帰。第5章で扱います）などに使います。
 const factorial = function calculateFactorial(number) {
   if (number <= 1) {
     return 1;
@@ -134,12 +135,19 @@ console.log('引数を指定:', introduce('葵', 20)); // 葵さんは20歳で�
 // --- レスト引数 ---
 // ...引数名 で、残りの引数をまとめて配列として受け取ります。
 // レスト引数は必ず引数リストの最後に置きます。
+// 引数の数が決まっていない関数を作りたいときに使います。
 function sum(...numbers) {
   console.log('受け取った配列:', numbers); // [1, 2, 3, 4, 5]
-  return numbers.reduce((total, number) => total + number, 0);
+
+  let total = 0;
+  for (const number of numbers) {
+    total += number;
+  }
+  return total;
 }
 
 console.log('レスト引数:', sum(1, 2, 3, 4, 5)); // 15
+console.log('引数の数が違っても使える:', sum(10, 20)); // 30
 
 /* -------------------------------------------------------------
   7. メソッドと this
@@ -159,6 +167,8 @@ person.sayHello(); // こんにちは、Harukaです（this は person）
   8. コールバック関数
 -------------------------------------------------------------- */
 // 別の関数に引数として渡し、その関数の中で呼び出してもらう関数です。
+// 「後でこれを呼び出して（call back）ね」と処理を預けるイメージです。
+// 第2章の forEach に渡した関数も、コールバック関数です。
 function runCallback(callback) {
   console.log('コールバックの前');
   callback();
@@ -171,6 +181,7 @@ runCallback(() => {
 // 実行順: 前 → 中 → 後
 
 // 配列のメソッドでもよく使われます。
+// map は、各要素にコールバックを実行し、その戻り値を集めた新しい配列を返します。
 const prices = [100, 200, 300];
 const doubledPrices = prices.map((price) => price * 2);
 console.log('map に渡したコールバック:', doubledPrices); // [200, 400, 600]
