@@ -448,7 +448,10 @@ console.log(
 // ・new 付きで呼ばれた → new.target には、呼ばれた関数そのものが入る
 // ・new なしで呼ばれた → new.target は undefined になる
 const CheckNewTarget = function () {
-  console.log('new.target は CheckNewTarget か:', new.target === CheckNewTarget);
+  console.log(
+    'new.target は CheckNewTarget か:',
+    new.target === CheckNewTarget,
+  );
 };
 
 new CheckNewTarget(); // new.target は CheckNewTarget か: true
@@ -479,6 +482,128 @@ try {
 //   }
 // 補足: class で作ったクラスは、new なしで呼ぶと JavaScript が自動でエラーにしてくれます。
 
+// 2つ目：return について
+// コンストラクター関数では return を書かなくても、new が自動で this を返します（5. の ③）。
+// return を書いた場合は、何を返すかによって結果が変わります。
+// ・オブジェクト（{}、配列、関数など）を return → this の代わりに、そのオブジェクトが返る
+// ・プリミティブ値（数値、文字列、true など）を return → 無視されて、this が返る
+
+// ■ オブジェクトを return した場合
+const ReturnObject = function (name) {
+  this.name = name;
+  return { message: 'return したオブジェクト' };
+};
+
+const returnObjectUser = new ReturnObject('Taro');
+console.log('オブジェクトを return:', returnObjectUser); // { message: 'return したオブジェクト' }（this は捨てられる）
+console.log('name は入っているか:', returnObjectUser.name); // undefined
+console.log(
+  'ReturnObject から作られたか:',
+  returnObjectUser instanceof ReturnObject,
+); // false（ただのオブジェクトなので、prototype ともつながらない）
+
+// ■ プリミティブ値を return した場合
+const ReturnPrimitive = function (name) {
+  this.name = name;
+  return 100; // 無視される
+};
+
+const returnPrimitiveUser = new ReturnPrimitive('Hanako');
+console.log('プリミティブ値を return:', returnPrimitiveUser); // ReturnPrimitive { name: 'Hanako' }（this が返る）
+
+/*
+  【注意】
+  ・オブジェクトを return すると、せっかく作られた this（インスタンス）が捨てられてしまいます。
+  ・コンストラクター関数では、ふつうは return を書きません。
+*/
+
+// 3つ目：() の省略について
+// new を付けて呼ぶときは、new 関数名() の () を省略して new 関数名 と書けます。
+// () を省略すると「引数を何も渡さずに呼んだ」のと同じになり、引数はすべて undefined になります。
+
+// ■ 引数があるコンストラクター関数で () を省略した場合
+// UserConstructor2（6.）は name と age を受け取るので、省略すると値が undefined のインスタンスになります。
+// prettier-ignore
+const omittedUser = new UserConstructor2; // new UserConstructor2() と同じ
+console.log('引数ありで () を省略:', omittedUser); // UserConstructor2 { name: undefined, age: undefined }
+
+// ■ 引数がないコンストラクター関数なら、() を省略しても問題ない
+// もともと引数を受け取らないので、() の有無で結果は変わりません。
+const NoArgsConstructor = function () {
+  this.createdAt = 'インスタンスを作成しました';
+};
+
+const withParentheses = new NoArgsConstructor();
+// prettier-ignore
+const withoutParentheses = new NoArgsConstructor; // () を省略
+console.log('引数なしで () あり:', withParentheses); // NoArgsConstructor { createdAt: 'インスタンスを作成しました' }
+console.log('引数なしで () なし:', withoutParentheses); // NoArgsConstructor { createdAt: 'インスタンスを作成しました' }
+
+/*
+  【ポイント】
+  ・() を省略すると、引数はすべて undefined になる
+  ・そのため () を省略してよいのは、引数がないコンストラクター関数のときだけ
+
+  【注意】
+  ・省略できるのは、new を付けて呼ぶときだけです。ふつうの関数呼び出しで () を省略すると、
+    関数を呼ばずに「関数そのもの」を参照することになります（第3章）。
+  ・読みやすさのため、実務では引数がなくても () を付けて書くのが一般的です（Prettier などの整形ツールも () を付けます）。
+*/
+
+/* -------------------------------------------------------------
+  8. class構文
+-------------------------------------------------------------- */
+// classキーワードを使用して定義したものは必ずnewを使って呼び出す
+// class構文は省略記法のメソッドのみ書くことができる
+// 普通のプロパティはconstructorメソッドを使用して設定する
+class Car {
+  constructor(brand) {
+    this.brand = brand;
+  }
+  greeting() {}
+  post() {}
+}
+const car1 = new Car('toyota');
+console.log(car1.brand); // toyota
+
+// --- classとコンストラクタ関数の3つの違いと4つの共通点 ---
+// 違い1つ目：newで呼び出せるかどうか
+// 違い2つ目：EnumerableがFalseになる→作成したプロパティが列挙不可（ループやキー取得の処理から隠される）
+// 違い3つ目：classの中身は自動的にstrictモードになる
+
+// 共通点1つ目：classを式としても定義できる
+const User = class {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+  greeting() {}
+};
+// 共通点2つ目：classもnew.targetを持つ
+// 共通点3つ目：argumentsオブジェクトを持つ（レストパラメーターが使用可能）
+// 共通点4つ目：メソッドの記述方法は一緒
+
+// --- getterとsetterをクラス構文で簡単に定義する方法 ---
+// メソッドの前にgetやsetキーワードをつけるだけ
+const User1 = class {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+  get greeting() {}
+  set post(newValue) {}
+};
+
+// --- staticキーワードを使用して、クラスにメソッドを定義する方法 ---
+// staticで宣言されたメソッドはプロトタイププロパティには入らず、所属するクラスに直接はいる（そのクラスから生成したインスタンスにはそのメソッドは引き継がれない）
+const User2 = class {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+  static greeting() {}
+};
+
 /* -------------------------------------------------------------
   8. まとめ
 -------------------------------------------------------------- */
@@ -489,3 +614,5 @@ try {
 // ・コンストラクター関数は new を付けて呼ぶ設計図。{} の作成と return を new が自動で行う
 // ・インスタンスごとに違う値は this に、共通のメソッドは prototype に入れる
 // ・new.target で、new の付け忘れを検出できる
+// ・コンストラクター関数で return したオブジェクトは this の代わりに返る。プリミティブ値は無視される
+// ・new Xxx と () を省略すると引数はすべて undefined になる。省略してよいのは引数がないときだけ
