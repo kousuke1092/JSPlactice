@@ -47,6 +47,14 @@ JavaScript の基本文法からオブジェクトや関数の仕組みまでを
 powershell -NoProfile -ExecutionPolicy Bypass -File まとめ/build.ps1
 ```
 
+### 公開ページ（スマートフォンからも見られます）
+
+まとめページは GitHub Pages で公開しています。
+
+https://kousuke1092.github.io/JSPlactice/
+
+`main` ブランチに push すると、GitHub Actions（`.github/workflows/pages.yml`）が `build.ps1` を実行して `data.js` を作り直し、数分で公開ページに反映されます。進み具合や練習・テストの成績は端末ごとに保存されるため、スマートフォンと PC では別々に記録されます。
+
 ### 練習・テスト
 
 上部の「練習・テスト」から、手を動かして復習できます。
